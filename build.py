@@ -21,10 +21,8 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 
 # (key in project["metrics"], unit shown next to the value, tile label)
 METRICS = [
-    ("power_uW", "µW", "Power"),
-    ("conversion_time_us", "µs", "Conversion time"),
     ("enob_bits", "bit", "ENOB"),
-    ("snr_dB", "dB", "SNR"),
+    ("sinad_dB", "dB", "SINAD"),
 ]
 
 SECTIONS = [
@@ -99,7 +97,7 @@ def status_class(status):
     s = status.lower()
     if "did not complete" in s:
         return "warn"
-    if s in ("tapeout completed", "fabricated"):
+    if s in ("tapeout completed", "fabricated", "test chip characterized"):
         return "ok"
     return ""
 
@@ -243,20 +241,34 @@ def render_projects(cv):
         m = p.get("metrics")
         metric_chips = ""
         if m:
-            parts = [f'{m["resolution_bits"]}-bit'] + [
+            parts = [f'{m["resolution_bits"]}-bit output interface'] + [
                 f'{label} {m[key]:g} {unit}' if unit != "bit" else f'{label} {m[key]:g} bit'
                 for key, unit, label in METRICS if key in m]
             basis = p.get("metrics_basis", "design metrics")
             metric_chips = f'<p class="mono-meta metric-basis">{esc(basis[:1].upper() + basis[1:])}</p>' + chips(parts)
+        case = p.get("case_study")
+        case_html = ""
+        if case:
+            facts = "".join(
+                f'<div><h4>{esc(label)}</h4><p>{esc(case[key])}</p></div>'
+                for key, label in (("implementation", "Implemented chip"), ("test_setup", "Test setup"))
+                if case.get(key))
+            results = "".join(f"<li>{esc(item)}</li>" for item in case.get("results", []))
+            caveat = (f'<p class="case-study-caveat">{esc(case["limitations"])}</p>'
+                      if case.get("limitations") else "")
+            case_html = (
+                f'<div class="case-study"><p class="case-study-summary">{esc(case["summary"])}</p>'
+                f'<div class="case-study-grid">{facts}'
+                f'<div><h4>Measured results</h4><ul>{results}</ul></div></div>{caveat}</div>')
         buttons = [
             f'<a class="btn" href="{url(p[key])}" target="_blank" rel="noopener">{label} {icon("out")}</a>'
-            for key, label in (("tinytapeout_url", "Tiny Tapeout page"), ("url", "Source repository"))
+            for key, label in (("tinytapeout_url", "Chip slot 490"), ("url", "Source repository"))
             if p.get(key)]
         link = f'<div class="btns">{"".join(buttons)}</div>' if buttons else ""
         cards.append(
             f'<article class="card rv"><h3>{esc(p["name"])}</h3>'
             f'<p class="tags">{"".join(tags)}</p>{status}{bullets(p.get("highlights"))}'
-            f'{metric_chips}{link}</article>')
+            f'{metric_chips}{case_html}{link}</article>')
     return '<div class="cards">' + "".join(cards) + "</div>"
 
 
@@ -461,6 +473,14 @@ section{padding:54px 0 0;scroll-margin-top:96px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;box-shadow:var(--shadow)}
 .card h3,.timeline h3{margin:0 0 4px;font-size:1.06rem;line-height:1.4}
 .card p{margin:6px 0 0}
+.case-study{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.case-study-summary{max-width:78ch}
+.case-study-grid{display:grid;gap:16px;margin-top:14px}
+@media (min-width:760px){.case-study-grid{grid-template-columns:1fr 1fr}}
+.case-study h4{margin:0 0 6px;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.case-study ul{margin:0;padding-left:1.1rem}
+.case-study li{margin:4px 0}
+.case-study-caveat{padding:12px 14px;border-left:2px solid var(--warn);background:var(--bg-soft);border-radius:0 8px 8px 0}
 .sub{color:var(--muted);font-size:15px}
 .mono-meta{font:13px/1.5 var(--mono);color:var(--muted)}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0;font-size:15px}

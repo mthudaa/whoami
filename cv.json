@@ -100,18 +100,28 @@
       ]
     },
     {
-      "name": "10-bit Time-Domain SAR ADC for Biomedical PPG Acquisition",
-      "program": "Tiny Tapeout ttsky25b",
+      "name": "Time-Domain SAR ADC for Biomedical PPG Acquisition",
+      "program": "Tiny Tapeout slot 490",
       "technology": "SkyWater 130 nm (Sky130)",
-      "status": "Fabricated",
+      "status": "Test chip characterized",
       "metrics": {
-        "resolution_bits": 10,
-        "power_uW": 23.25,
-        "conversion_time_us": 5.2,
-        "enob_bits": 6.44,
-        "snr_dB": 41.03
+        "resolution_bits": 9,
+        "enob_bits": 8.7733,
+        "sinad_dB": 54.5751
       },
-      "metrics_basis": "post-layout simulation",
+      "metrics_basis": "best observed test-setup result; nine-bit digital output interface",
+      "case_study": {
+        "summary": "The original project concept proposed a 10-bit time-domain SAR ADC for biomedical PPG acquisition. The slot 490 test-chip implementation characterized in this report exposed DATA[0:8], a nine-bit output interface with 512 codes.",
+        "implementation": "Differential track-and-hold, two binary-weighted CDACs, a time-domain comparator, and SAR control. The 1 MHz input clock is divided by 26 for a nominal 38.4615 kS/s sampling rate.",
+        "test_setup": "Differential sine inputs at approximately 10%, 25%, and 49% of nominal sampling frequency; 3.30 Vpp differential source setting and 0.90 V common mode. RP2350B PIO/DMA sampled the physical pads and captured all nine data bits.",
+        "results": [
+          "≈10% of fs: 3.844 kHz, 54.5247 dB SINAD, 8.7649 ENOB.",
+          "≈25% of fs: 9.612 kHz, 54.5540 dB SINAD, 8.7698 ENOB.",
+          "≈49% of fs: 18.847 kHz, 54.5751 dB SINAD, 8.7733 ENOB — the highest observed result.",
+          "Separate historical sine-histogram estimate (3,145,728 samples): DNL −0.3779 to +0.6238 LSB; maximum absolute INL 0.6448 LSB endpoint-fit and 0.5308 LSB linear-fit."
+        ],
+        "limitations": "ENOB values are the best observed across repeated tests and characterize the complete measurement setup, not a typical-performance guarantee or an isolated ADC specification. The 3.30 Vpp source setting was not independently measured. The chip was tested with sine inputs; PPG acquisition was not evaluated. Historical INL/DNL are distribution estimates from a separate acquisition, not validated static linearity; the report also notes 9.3–9.6-code differences between rising and falling sine branches."
+      },
       "tinytapeout_url": "https://tinytapeout.com/chips/ttsky25b/tt_um_tadc_its",
       "url": "https://github.com/mthudaa/its_10b_tadc"
     },
