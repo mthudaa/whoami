@@ -21,8 +21,11 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 
 # (key in project["metrics"], unit shown next to the value, tile label)
 METRICS = [
-    ("enob_bits", "bit", "ENOB"),
-    ("sinad_dB", "dB", "SINAD"),
+    ("enob_bits", "bit", "ENOB (Full-Nyquist)"),
+    ("sinad_dB", "dB", "SINAD (Measured)"),
+    ("supply_v", "V", "Supply"),
+    ("sample_rate_ksps", "kS/s", "Sample Rate"),
+    ("resolution_bits", "bit", "Resolution"),
 ]
 
 SECTIONS = [
@@ -97,7 +100,7 @@ def status_class(status):
     s = status.lower()
     if "did not complete" in s:
         return "warn"
-    if s in ("tapeout completed", "fabricated", "test chip characterized"):
+    if any(k in s for k in ("tapeout completed", "fabricated", "characterized", "measured on silicon", "open-source framework")):
         return "ok"
     return ""
 
@@ -179,7 +182,7 @@ def render_hero(cv):
         <h1 id="name">{esc(p['name'])}</h1>
         <p class="role">{esc(role)}</p>
         {focus_html}
-        <p class="meta-row"><span>{icon('pin')} {esc(p['location'])}</span><span>{icon('lab')} {esc(current['lab'])}</span></p>
+        <p class="meta-row"><span>{icon('pin')} {esc(p['location'])}</span><span>{icon('lab')} {esc(current['lab'])}</span><span>Graduating {esc(month(current['expected_end']))}</span></p>
         <p class="summary">{esc(p['summary'])}</p>
         <div class="btns">
           <a class="btn primary" href="mailto:{esc(p['contact']['email'])}">{icon('mail')} Email</a>
@@ -241,8 +244,8 @@ def render_projects(cv):
         m = p.get("metrics")
         metric_chips = ""
         if m:
-            parts = [f'{m["resolution_bits"]}-bit output interface'] + [
-                f'{label} {m[key]:g} {unit}' if unit != "bit" else f'{label} {m[key]:g} bit'
+            parts = [
+                f'{label}: {m[key]:g} {unit}'
                 for key, unit, label in METRICS if key in m]
             basis = p.get("metrics_basis", "design metrics")
             metric_chips = f'<p class="mono-meta metric-basis">{esc(basis[:1].upper() + basis[1:])}</p>' + chips(parts)

@@ -3,8 +3,8 @@
   "profile": {
     "name": "M. Taufiqul Huda",
     "location": "Taipei, Taiwan",
-    "headline": "M.S. student in Electronic and Computer Engineering | Analog/Mixed-Signal IC Design",
-    "summary": "Master's student at National Taiwan University of Science and Technology (NTUST), specializing in analog and mixed-signal IC design. Research focuses on ultra-low-power time-domain SAR ADCs. Experience spans analog IC design, open-source and commercial EDA flows, verification, and tapeout-oriented projects.",
+    "headline": "M.S. Student in Analog & Mixed-Signal IC Design, NTUST",
+    "summary": "M.S. student at NTUST Analog IC Laboratory under Prof. Poki Chen (expected graduation August 2027), working on ultra-low-power SAR ADCs, custom analog layout, and silicon characterization. I characterized two dies of a fabricated 0.6 V 14-bit TSMC 180 nm time-domain SAR ADC (up to 10.65-bit full-Nyquist ENOB uncalibrated across 4,154 bench captures) and a 9-bit Sky130 SAR ADC test chip (8.77-bit ENOB), led a GF180MCU FPMA tapeout, and built verification-gated analog automation for IEEE SSCS Chipathon 2026 Track D. Looking for graduate Analog/Mixed-Signal IC R&D roles or 2027 pre-hire in Taiwan.",
     "contact": {
       "email": "mthudaa@proton.me"
     },
@@ -24,7 +24,7 @@
       "expected_end": "2027-08",
       "advisor": "Prof. Poki Chen",
       "lab": "Analog IC Laboratory (AIC Lab)",
-      "research": "14-bit time-domain SAR ADC for ultra-low-power applications"
+      "research": "0.6 V 14-bit ultra-low-power time-domain SAR ADC in TSMC 180 nm (May 2026 silicon characterized across two dies; next calibrated revision in design)"
     },
     {
       "institution": "Institut Teknologi Sepuluh Nopember (ITS)",
@@ -40,26 +40,26 @@
   ],
   "experience": [
     {
-      "role": "Laboratory Member / Analog IC Design Researcher",
+      "role": "Graduate Analog IC Design Researcher",
       "organization": "Analog IC Laboratory, NTUST",
       "location": "Taipei, Taiwan",
-      "start": "2025-08",
+      "start": "2025-09",
       "end": null,
       "highlights": [
-        "Researching high-resolution, ultra-low-power time-domain SAR ADCs.",
-        "Working across analog/mixed-signal IC design and performance optimization."
+        "Designed, taped out (May 2026), and characterized two dies (TADC1, TADC2) of a 0.6 V, 20 kS/s 14-bit time-domain SAR ADC in TSMC 180 nm across 4,154 coherent bench captures (up to 10.65-bit full-Nyquist ENOB uncalibrated; 12.05-bit over 0-1 kHz).",
+        "Diagnosed static linearity limits via differential-offset sine testing and built blind offline bit-weight calibration transferring across dies (max|INL| 5.79 to 3.30 LSB at CM 0.50 and 4.72 to 2.39 LSB at CM 0.35 without missing codes).",
+        "Designing the next TSMC 180 nm revision with a 0.6 V single-clock double-bootstrapped track-and-hold, updated dual-VCDL comparator, and LVS-clean foreground calibration SAR logic."
       ]
     },
     {
       "role": "Research Assistant",
       "organization": "Semiconductor Flagship Research Program, ITS",
-      "location": "Surabaya, Indonesia",
+      "location": "Remote, part-time (Surabaya group)",
       "start": "2024-09",
       "end": null,
       "highlights": [
-        "Improved SAR ADC design target from 10-bit to 12-bit using differential input.",
-        "Reduced ADC power consumption by more than 30% through a time-domain comparator approach.",
-        "Design submitted for SkyWater 130 nm tapeout."
+        "Reduced differential SAR ADC power consumption by >30% using a time-domain comparator architecture while extending architecture target to 12-bit.",
+        "Submitted SkyWater 130 nm tapeout and continuing remote part-time collaboration on silicon characterization."
       ]
     },
     {
@@ -70,22 +70,75 @@
       "end": "2025-02",
       "highlights": [
         "Assisted students with electrical circuits, digital systems, and electronics practicums.",
-        "Worked in the research and training division to organize training and research-competition programs."
+        "Organized electronics training and research-competition programs in the research and training division."
       ]
     },
     {
-      "role": "TEEP Intern — Analog/Mixed-Signal IC Design",
+      "role": "TEEP Intern, Analog/Mixed-Signal IC Design",
       "organization": "National Taiwan University of Science and Technology",
       "location": "Taipei, Taiwan",
       "start": "2024-07",
       "end": "2024-12",
       "highlights": [
-        "Designed a 12-bit time-domain ADC in 180 nm technology.",
-        "Learned Cadence and Synopsys IC design flows and APR techniques."
+        "Designed a 12-bit time-domain ADC in 180 nm CMOS technology.",
+        "Trained in commercial Cadence and Synopsys IC design and automatic place-and-route (APR) flows."
       ]
     }
   ],
   "selected_projects": [
+    {
+      "name": "14-Bit Ultra-Low-Power Time-Domain SAR ADC",
+      "program": "NTUST AIC Lab (May 2026 Tapeout)",
+      "technology": "TSMC 180 nm CMOS",
+      "dates": "2025-09/2026-11",
+      "status": "Measured on silicon (2 dies)",
+      "metrics": {
+        "enob_bits": 10.65,
+        "supply_v": 0.6,
+        "sample_rate_ksps": 20,
+        "resolution_bits": 14
+      },
+      "metrics_basis": "TSMC 180 nm silicon (TADC2), uncalibrated full-Nyquist median at 620 Hz (equal-previous decode)",
+      "case_study": {
+        "summary": "Fabricated and bench-characterized two dies (TADC1 and TADC2) of a 0.6 V, 20 kS/s 14-bit time-domain SAR ADC in TSMC 180 nm CMOS (May 2026 tapeout, 1.363 mm² die in SB-40 package), followed by blind offline bit-weight calibration and next-revision design.",
+        "implementation": "Fully differential charge-redistribution SAR ADC using a binary-weighted MOM CDAC with one redundant decision (15 raw output lines D0-D14), an open-loop dual-VCDL time-domain comparator, and a 320 kHz master clock (16 x fs) at VDD = Vref = 0.6 V. No on-chip calibration is included on the May 2026 die.",
+        "test_setup": "Automated synchronous coherent-sampling bench (4,154 verified canonical captures across TADC1 and TADC2): phase-synced Rigol DG1032Z differential sine/ramp stimuli, Tektronix AFG3022B 320 kHz clock, DMM4040 rail monitoring, and Acute TL4134E logic analyzer capture (4096-point coherent FFT, Hann window, equal-previous decode).",
+        "results": [
+          "Full-Nyquist ENOB (0-10 kHz, uncalibrated, equal-previous): TADC2 reaches 10.65 bits (620 Hz), 10.54 bits (2.11 kHz), 10.20 bits (5.07 kHz), and 9.75 bits (8.94 kHz) at CM 0.50; TADC1 reaches up to 10.34 bits (620 Hz / 2.11 kHz, CM 0.35) and 10.16-10.52 bits (620 Hz, CM 0.50).",
+          "Band-limited ENOB (0-1 kHz, OSR 10, 620 Hz tone; excludes 2nd and 3rd harmonics): 12.05 bits median on TADC2 and 11.87-11.91 bits median on TADC1.",
+          "Static linearity and root-cause attribution (uncalibrated chain DNL/INL): TADC1 ramps measure DNL -0.92/+0.85 LSB (no missing codes) and INL -4.28/+4.88 LSB at CM 0.50 (cross-die INL correlation 0.952). Differential-offset sine testing (+/-300 codes, SEIR) separated the code-8192 step into +2.04 to +2.43 LSB chip MSB error, +1.13 to +1.14 LSB D7 error on both dies, and a -3.05-code Rigol generator fold.",
+          "Blind cross-die offline bit-weight calibration: frozen TADC1 weights transferred to blind TADC2 captures without missing codes, lowering max|INL| from 5.79 to 3.30-3.78 LSB (CM 0.50) and 4.72 to 2.39 LSB (CM 0.35), with up to +0.27 bits full-band ENOB gain (TADC1 max|INL| 4.53 to 2.44 LSB at CM 0.35).",
+          "Post-layout PEX simulation reference (27 C, TT, before silicon power measurement): 12.32 ENOB at 2.11 kHz, ~1.00 uW (0.993-1.003 uW), 9.82 fJ/conv-step Walden FoM."
+        ],
+        "limitations": "Silicon power consumption has not yet been measured (DMM reads DC rail voltage only; ~1.0 uW is post-layout PEX simulation against a <1.5 uW target). Ambient temperature was unrecorded during captures, and the TADC1 vs TADC2 noise difference is confounded with measurement day. INL figures are chain INL (ADC plus Rigol generator), with the generator's mid-code fold quantified separately. Band-limited 0-1 kHz ENOB excludes harmonics and is never equivalent to full-Nyquist ENOB."
+      }
+    },
+    {
+      "name": "9-Bit Time-Domain SAR ADC (Biomedical PPG Test Chip)",
+      "program": "Tiny Tapeout Slot 490",
+      "technology": "SkyWater 130 nm (Sky130)",
+      "status": "Test chip characterized",
+      "metrics": {
+        "resolution_bits": 9,
+        "enob_bits": 8.7733,
+        "sinad_dB": 54.5751
+      },
+      "metrics_basis": "best observed test-setup result; 9-bit digital output interface",
+      "case_study": {
+        "summary": "Fabricated and bench-characterized 9-bit time-domain SAR ADC test chip (Tiny Tapeout Slot 490) exposing a 9-bit output interface (DATA[0:8], 512 codes) derived from an earlier biomedical PPG acquisition architecture.",
+        "implementation": "Differential track-and-hold, two binary-weighted CDACs, a time-domain comparator, and SAR control logic. The 1 MHz input clock is divided by 26 for a nominal 38.4615 kS/s sampling rate.",
+        "test_setup": "Differential sine inputs at approximately 10%, 25%, and 49% of nominal sampling frequency; 3.30 Vpp differential source setting and 0.90 V common mode. RP2350B PIO/DMA sampled the physical pads and captured all nine data bits.",
+        "results": [
+          "≈10% of fs: 3.844 kHz, 54.5247 dB SINAD, 8.7649 ENOB.",
+          "≈25% of fs: 9.612 kHz, 54.5540 dB SINAD, 8.7698 ENOB.",
+          "≈49% of fs: 18.847 kHz, 54.5751 dB SINAD, 8.7733 ENOB (best observed test-setup result).",
+          "Separate historical sine-histogram estimate (3,145,728 samples): DNL -0.3779 to +0.6238 LSB; maximum absolute INL 0.6448 LSB endpoint-fit and 0.5308 LSB linear-fit."
+        ],
+        "limitations": "ENOB values are the best observed across repeated tests and characterize the full measurement setup, not an isolated ADC specification or typical-performance guarantee. The 3.30 Vpp source setting was not independently measured. Testing used sine inputs only; PPG acquisition was not evaluated. Historical INL/DNL are distribution estimates from a separate capture, not validated static linearity; the report also notes 9.3 to 9.6-code differences between rising and falling sine branches."
+      },
+      "tinytapeout_url": "https://tinytapeout.com/chips/ttsky25b/tt_um_tadc_its",
+      "url": "https://github.com/mthudaa/its_10b_tadc"
+    },
     {
       "name": "Field Programmable Mixed-Signal Array (FPMA)",
       "program": "IEEE SSCS PICO Chipathon 2025",
@@ -94,46 +147,33 @@
       "dates": "2025-05/2025-11",
       "status": "Tapeout completed",
       "highlights": [
-        "Designed a 16 x 70 switch matrix for flexible routing of FETs, current mirrors, and OTAs.",
-        "Integrated a tinyFPGA with 4 CLBs on-die.",
-        "Led architecture, schematic, top-level layout, and DRC/LVS verification."
+        "Built a 16 × 70 analog switch matrix routing FETs, current mirrors, and OTAs on-die.",
+        "Integrated a 4-CLB tinyFPGA alongside the analog fabric for reconfigurable mixed-signal experimentation.",
+        "Led architecture, schematic integration, top-level custom layout, and full DRC/LVS signoff through GF180MCU tapeout."
       ]
     },
     {
-      "name": "Time-Domain SAR ADC for Biomedical PPG Acquisition",
-      "program": "Tiny Tapeout slot 490",
-      "technology": "SkyWater 130 nm (Sky130)",
-      "status": "Test chip characterized",
-      "metrics": {
-        "resolution_bits": 9,
-        "enob_bits": 8.7733,
-        "sinad_dB": 54.5751
-      },
-      "metrics_basis": "best observed test-setup result; nine-bit digital output interface",
-      "case_study": {
-        "summary": "The original project concept proposed a 10-bit time-domain SAR ADC for biomedical PPG acquisition. The slot 490 test-chip implementation characterized in this report exposed DATA[0:8], a nine-bit output interface with 512 codes.",
-        "implementation": "Differential track-and-hold, two binary-weighted CDACs, a time-domain comparator, and SAR control. The 1 MHz input clock is divided by 26 for a nominal 38.4615 kS/s sampling rate.",
-        "test_setup": "Differential sine inputs at approximately 10%, 25%, and 49% of nominal sampling frequency; 3.30 Vpp differential source setting and 0.90 V common mode. RP2350B PIO/DMA sampled the physical pads and captured all nine data bits.",
-        "results": [
-          "≈10% of fs: 3.844 kHz, 54.5247 dB SINAD, 8.7649 ENOB.",
-          "≈25% of fs: 9.612 kHz, 54.5540 dB SINAD, 8.7698 ENOB.",
-          "≈49% of fs: 18.847 kHz, 54.5751 dB SINAD, 8.7733 ENOB — the highest observed result.",
-          "Separate historical sine-histogram estimate (3,145,728 samples): DNL −0.3779 to +0.6238 LSB; maximum absolute INL 0.6448 LSB endpoint-fit and 0.5308 LSB linear-fit."
-        ],
-        "limitations": "ENOB values are the best observed across repeated tests and characterize the complete measurement setup, not a typical-performance guarantee or an isolated ADC specification. The 3.30 Vpp source setting was not independently measured. The chip was tested with sine inputs; PPG acquisition was not evaluated. Historical INL/DNL are distribution estimates from a separate acquisition, not validated static linearity; the report also notes 9.3–9.6-code differences between rising and falling sine branches."
-      },
-      "tinytapeout_url": "https://tinytapeout.com/chips/ttsky25b/tt_um_tadc_its",
-      "url": "https://github.com/mthudaa/its_10b_tadc"
+      "name": "Microelectronic Block Generator (MBG)",
+      "program": "IEEE SSCS Chipathon 2026, Track D",
+      "role": "Team Leader (D08)",
+      "technology": "GF180MCU",
+      "dates": "2026-01/2026-10",
+      "status": "Open-source framework",
+      "highlights": [
+        "Led a team building a verification-gated AI-assisted analog IC design framework linking specifications and SPICE simulation to automated layout, DRC/LVS, and PEX checks.",
+        "Implemented deterministic pre-layout/PEX verification gates and reproducible run logs across OTA, comparator, and voltage-reference blocks to reject invalid AI-generated outputs."
+      ],
+      "url": "https://github.com/mthudaa/Microelectronic-Block-Generator"
     },
     {
-      "name": "10-bit Time-Domain SAR ADC",
+      "name": "Time-Domain SAR ADC (UNIC-CASS 2024)",
       "program": "UNIC-CASS 2024 / IEEE CASS",
       "technology": "SkyWater 130 nm (Sky130)",
       "dates": "2024-04/2025-05",
       "status": "Passed tapeout review; fabrication did not complete after vendor shutdown",
       "highlights": [
-        "Designed using an open-source EDA flow.",
-        "Team reported as the only Indonesian delegation to pass the tapeout review phase."
+        "Designed using an open-source analog/mixed-signal EDA flow (Xschem, Ngspice, Magic, Netgen).",
+        "Reported as the only Indonesian delegation to pass the tapeout review phase."
       ]
     }
   ],
@@ -142,8 +182,9 @@
       "SAR ADC",
       "time-domain ADC",
       "TDC",
+      "bootstrapped T/H",
       "bandgap",
-      "op-amp",
+      "op-amp / OTA",
       "comparator",
       "switch matrix",
       "FPMA"
@@ -156,21 +197,24 @@
         "KLayout",
         "Netgen",
         "OpenLane",
-        "Caravel"
+        "Caravel",
+        "gLayout / gdsfactory"
       ],
       "commercial": [
-        "Cadence",
-        "Synopsys"
+        "Cadence Virtuoso / Spectre",
+        "Synopsys IC flows",
+        "Calibre DRC/LVS"
       ]
     },
     "design_and_verification": [
       "Custom analog layout",
       "floorplanning",
       "DRC/LVS",
-      "parasitic extraction",
-      "PVT analysis",
-      "Monte Carlo simulation",
-      "pre/post-layout simulation"
+      "parasitic extraction (PEX)",
+      "Monte Carlo mismatch analysis",
+      "pre/post-layout simulation",
+      "silicon bring-up",
+      "ADC digital calibration"
     ],
     "programming_and_description": [
       "Python",
@@ -182,16 +226,17 @@
       "VHDL"
     ],
     "pdk_experience": [
-      "SkyWater 130 nm (Sky130)",
+      "TSMC 180 nm",
       "GF180MCU",
-      "CMOS 130 nm",
-      "CMOS 180 nm"
+      "SkyWater 130 nm (Sky130)",
+      "CMOS 130 nm / 180 nm"
     ],
     "lab_equipment": [
+      "Logic analyzer (Acute TL4134E)",
+      "Arbitrary function generator (Rigol / Tektronix)",
       "Oscilloscope",
-      "spectrum analyzer",
-      "signal generator",
-      "SMU"
+      "Spectrum analyzer",
+      "DMM / SMU"
     ]
   },
   "publication": [
@@ -207,20 +252,25 @@
   ],
   "awards": [
     {
-      "name": "Silver Medal",
-      "event": "PIMNAS 36th / National Student Scientific Week",
-      "year": 2023,
-      "project": "Non-invasive hemoglobin detector using embedded AI on STM32 for anemia prediction in patients with systemic lupus erythematosus"
+      "name": "IEEE SSCS Chipathon 2026: Track D Team Leader (D08)",
+      "year": 2026,
+      "result": "Led Microelectronic Block Generator (MBG), a verification-gated AI-assisted analog IC framework on GF180MCU"
     },
     {
-      "name": "IEEE SSCS PICO Chipathon 2025 — Track M6 Leader",
+      "name": "IEEE SSCS PICO Chipathon 2025: Track M6 Leader",
       "year": 2025,
-      "result": "FPMA tapeout completed in GF180MCU"
+      "result": "Completed GF180MCU FPMA tapeout (16 × 70 analog switch matrix + 4-CLB tinyFPGA)"
     },
     {
       "name": "UNIC-CASS 2024",
       "year": 2024,
       "result": "Passed tapeout review phase"
+    },
+    {
+      "name": "Silver Medal",
+      "event": "PIMNAS 36th / National Student Scientific Week",
+      "year": 2023,
+      "project": "Non-invasive hemoglobin detector using embedded AI on STM32 for anemia prediction in patients with systemic lupus erythematosus"
     }
   ],
   "languages": [
@@ -234,7 +284,7 @@
     },
     {
       "language": "Mandarin Chinese",
-      "level": "Learning"
+      "level": "Basic (learning)"
     }
   ]
 }
