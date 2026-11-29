@@ -4,7 +4,7 @@
     "name": "M. Taufiqul Huda",
     "location": "Taipei, Taiwan",
     "headline": "M.S. Student in Analog & Mixed-Signal IC Design, NTUST",
-    "summary": "M.S. student at NTUST Analog IC Laboratory under Prof. Poki Chen (expected graduation August 2027), working on ultra-low-power SAR ADCs, custom analog layout, and silicon characterization. I characterized two dies of a fabricated 0.6 V 14-bit TSMC 180 nm time-domain SAR ADC (up to 10.65-bit full-Nyquist ENOB uncalibrated across 4,154 bench captures) and a 9-bit Sky130 SAR ADC test chip (8.77-bit ENOB), led a GF180MCU FPMA tapeout, and built verification-gated analog automation for IEEE SSCS Chipathon 2026 Track D. Looking for graduate Analog/Mixed-Signal IC R&D roles or 2027 pre-hire in Taiwan.",
+    "summary": "M.S. student at NTUST Analog IC Laboratory under Prof. Poki Chen (expected graduation August 2027), working on ultra-low-power SAR ADCs, custom analog layout, and silicon characterization. Characterized fabricated 14-bit TSMC 180 nm and 9-bit Sky130 time-domain SAR ADCs, led a GF180MCU FPMA tapeout, and built verification-gated analog automation (Chipathon 2026 Track D). Looking for graduate Analog/Mixed-Signal IC R&D roles or 2027 pre-hire in Taiwan.",
     "contact": {
       "email": "mthudaa@proton.me"
     },
@@ -91,7 +91,7 @@
       "program": "NTUST AIC Lab (May 2026 Tapeout)",
       "technology": "TSMC 180 nm CMOS",
       "dates": "2025-09/2026-11",
-      "status": "Measured on silicon (2 dies)",
+      "status": "Measured on silicon",
       "metrics": {
         "enob_bits": 10.65,
         "supply_v": 0.6,
@@ -100,17 +100,15 @@
       },
       "metrics_basis": "TSMC 180 nm silicon (TADC2), uncalibrated full-Nyquist median at 620 Hz (equal-previous decode)",
       "case_study": {
-        "summary": "Fabricated and bench-characterized two dies (TADC1 and TADC2) of a 0.6 V, 20 kS/s 14-bit time-domain SAR ADC in TSMC 180 nm CMOS (May 2026 tapeout, 1.363 mm² die in SB-40 package), followed by blind offline bit-weight calibration and next-revision design.",
-        "implementation": "Fully differential charge-redistribution SAR ADC using a binary-weighted MOM CDAC with one redundant decision (15 raw output lines D0-D14), an open-loop dual-VCDL time-domain comparator, and a 320 kHz master clock (16 x fs) at VDD = Vref = 0.6 V. No on-chip calibration is included on the May 2026 die.",
-        "test_setup": "Automated synchronous coherent-sampling bench (4,154 verified canonical captures across TADC1 and TADC2): phase-synced Rigol DG1032Z differential sine/ramp stimuli, Tektronix AFG3022B 320 kHz clock, DMM4040 rail monitoring, and Acute TL4134E logic analyzer capture (4096-point coherent FFT, Hann window, equal-previous decode).",
+        "summary": "0.6 V, 20 kS/s 14-bit time-domain SAR ADC in TSMC 180 nm CMOS (May 2026 tapeout, 1.363 mm² die), characterized on silicon with blind cross-die bit-weight calibration.",
+        "implementation": "Differential binary-weighted MOM CDAC with one redundant bit (D0-D14), open-loop dual-VCDL comparator, and 320 kHz clock at VDD = Vref = 0.6 V (uncalibrated on-die).",
+        "test_setup": "4,154 coherent captures across two dies (TADC1, TADC2) using phase-synced Rigol/Tektronix sources and an Acute TL4134E logic analyzer (4096-pt FFT, equal-previous decode).",
         "results": [
-          "Full-Nyquist ENOB (0-10 kHz, uncalibrated, equal-previous): TADC2 reaches 10.65 bits (620 Hz), 10.54 bits (2.11 kHz), 10.20 bits (5.07 kHz), and 9.75 bits (8.94 kHz) at CM 0.50; TADC1 reaches up to 10.34 bits (620 Hz / 2.11 kHz, CM 0.35) and 10.16-10.52 bits (620 Hz, CM 0.50).",
-          "Band-limited ENOB (0-1 kHz, OSR 10, 620 Hz tone; excludes 2nd and 3rd harmonics): 12.05 bits median on TADC2 and 11.87-11.91 bits median on TADC1.",
-          "Static linearity and root-cause attribution (uncalibrated chain DNL/INL): TADC1 ramps measure DNL -0.92/+0.85 LSB (no missing codes) and INL -4.28/+4.88 LSB at CM 0.50 (cross-die INL correlation 0.952). Differential-offset sine testing (+/-300 codes, SEIR) separated the code-8192 step into +2.04 to +2.43 LSB chip MSB error, +1.13 to +1.14 LSB D7 error on both dies, and a -3.05-code Rigol generator fold.",
-          "Blind cross-die offline bit-weight calibration: frozen TADC1 weights transferred to blind TADC2 captures without missing codes, lowering max|INL| from 5.79 to 3.30-3.78 LSB (CM 0.50) and 4.72 to 2.39 LSB (CM 0.35), with up to +0.27 bits full-band ENOB gain (TADC1 max|INL| 4.53 to 2.44 LSB at CM 0.35).",
-          "Post-layout PEX simulation reference (27 C, TT, before silicon power measurement): 12.32 ENOB at 2.11 kHz, ~1.00 uW (0.993-1.003 uW), 9.82 fJ/conv-step Walden FoM."
+          "Dynamic (uncalibrated): full-Nyquist ENOB up to 10.65 bits (620 Hz, TADC2) and 10.34 bits (TADC1); 0-1 kHz band-limited median 12.05 bits (TADC2).",
+          "Static & calibration: TADC1 ramp DNL -0.92/+0.85 LSB (no missing codes); blind cross-die calibration (frozen TADC1 weights on TADC2) cut max|INL| from 5.79 to 3.30 LSB (CM 0.50) and 4.72 to 2.39 LSB (CM 0.35) without missing codes.",
+          "Post-layout PEX sim reference (TT, 27 C): 12.32 ENOB at 2.11 kHz, ~1.00 uW, 9.82 fJ/conv-step."
         ],
-        "limitations": "Silicon power consumption has not yet been measured (DMM reads DC rail voltage only; ~1.0 uW is post-layout PEX simulation against a <1.5 uW target). Ambient temperature was unrecorded during captures, and the TADC1 vs TADC2 noise difference is confounded with measurement day. INL figures are chain INL (ADC plus Rigol generator), with the generator's mid-code fold quantified separately. Band-limited 0-1 kHz ENOB excludes harmonics and is never equivalent to full-Nyquist ENOB."
+        "limitations": "Caveats: silicon power is unmeasured (~1.0 uW is post-layout sim); INL includes generator nonlinearity (mid-code fold separated via offset sines); 0-1 kHz ENOB excludes harmonics."
       }
     },
     {
@@ -125,16 +123,14 @@
       },
       "metrics_basis": "best observed test-setup result; 9-bit digital output interface",
       "case_study": {
-        "summary": "Fabricated and bench-characterized 9-bit time-domain SAR ADC test chip (Tiny Tapeout Slot 490) exposing a 9-bit output interface (DATA[0:8], 512 codes) derived from an earlier biomedical PPG acquisition architecture.",
-        "implementation": "Differential track-and-hold, two binary-weighted CDACs, a time-domain comparator, and SAR control logic. The 1 MHz input clock is divided by 26 for a nominal 38.4615 kS/s sampling rate.",
-        "test_setup": "Differential sine inputs at approximately 10%, 25%, and 49% of nominal sampling frequency; 3.30 Vpp differential source setting and 0.90 V common mode. RP2350B PIO/DMA sampled the physical pads and captured all nine data bits.",
+        "summary": "Fabricated 9-bit time-domain SAR ADC test chip (Tiny Tapeout Slot 490, DATA[0:8]) derived from a biomedical PPG acquisition architecture.",
+        "implementation": "Differential track-and-hold, dual binary-weighted CDACs, time-domain comparator, and SAR logic at 38.46 kS/s nominal (1 MHz / 26).",
+        "test_setup": "Differential sine inputs at ~10%, 25%, and 49% of fs (3.30 Vpp setting, 0.90 V CM), captured directly from all 9 pads via RP2350B PIO/DMA.",
         "results": [
-          "≈10% of fs: 3.844 kHz, 54.5247 dB SINAD, 8.7649 ENOB.",
-          "≈25% of fs: 9.612 kHz, 54.5540 dB SINAD, 8.7698 ENOB.",
-          "≈49% of fs: 18.847 kHz, 54.5751 dB SINAD, 8.7733 ENOB (best observed test-setup result).",
-          "Separate historical sine-histogram estimate (3,145,728 samples): DNL -0.3779 to +0.6238 LSB; maximum absolute INL 0.6448 LSB endpoint-fit and 0.5308 LSB linear-fit."
+          "Dynamic: 8.76-8.77 bit ENOB / 54.52-54.58 dB SINAD across 3.84-18.85 kHz (best observed test-setup: 8.7733 ENOB / 54.5751 dB SINAD at 18.85 kHz).",
+          "Separate historical sine-histogram estimate (3.15M samples): DNL -0.38/+0.62 LSB, max |INL| 0.64 LSB endpoint-fit."
         ],
-        "limitations": "ENOB values are the best observed across repeated tests and characterize the full measurement setup, not an isolated ADC specification or typical-performance guarantee. The 3.30 Vpp source setting was not independently measured. Testing used sine inputs only; PPG acquisition was not evaluated. Historical INL/DNL are distribution estimates from a separate capture, not validated static linearity; the report also notes 9.3 to 9.6-code differences between rising and falling sine branches."
+        "limitations": "Caveats: best observed full-setup results (source amplitude uncalibrated, sine inputs only); historical histogram noted a 9.3-9.6 code rising/falling branch split."
       },
       "tinytapeout_url": "https://tinytapeout.com/chips/ttsky25b/tt_um_tadc_its",
       "url": "https://github.com/mthudaa/its_10b_tadc"
