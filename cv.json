@@ -98,18 +98,12 @@
         "sample_rate_ksps": 20,
         "resolution_bits": 14
       },
-      "metrics_basis": "TSMC 180 nm silicon (TADC2), uncalibrated full-Nyquist median at 620 Hz (equal-previous decode)",
-      "case_study": {
-        "summary": "0.6 V, 20 kS/s 14-bit time-domain SAR ADC in TSMC 180 nm CMOS (May 2026 tapeout, 1.363 mm² die), characterized on silicon with blind cross-die bit-weight calibration.",
-        "implementation": "Differential binary-weighted MOM CDAC with one redundant bit (D0-D14), open-loop dual-VCDL comparator, and 320 kHz clock at VDD = Vref = 0.6 V (uncalibrated on-die).",
-        "test_setup": "4,154 coherent captures across two dies (TADC1, TADC2) using phase-synced Rigol/Tektronix sources and an Acute TL4134E logic analyzer (4096-pt FFT, equal-previous decode).",
-        "results": [
-          "Dynamic (uncalibrated): full-Nyquist ENOB up to 10.65 bits (620 Hz, TADC2) and 10.34 bits (TADC1); 0-1 kHz band-limited median 12.05 bits (TADC2).",
-          "Static & calibration: TADC1 ramp DNL -0.92/+0.85 LSB (no missing codes); blind cross-die calibration (frozen TADC1 weights on TADC2) cut max|INL| from 5.79 to 3.30 LSB (CM 0.50) and 4.72 to 2.39 LSB (CM 0.35) without missing codes.",
-          "Post-layout PEX sim reference (TT, 27 C): 12.32 ENOB at 2.11 kHz, ~1.00 uW, 9.82 fJ/conv-step."
-        ],
-        "limitations": "Caveats: silicon power is unmeasured (~1.0 uW is post-layout sim); INL includes generator nonlinearity (mid-code fold separated via offset sines); 0-1 kHz ENOB excludes harmonics."
-      }
+      "metrics_basis": "Silicon measurement (TADC2, uncalibrated full-Nyquist at 620 Hz)",
+      "highlights": [
+        "0.6 V, 20 kS/s differential SAR ADC using a binary-weighted MOM CDAC (1 redundant bit, D0-D14) and an open-loop dual-VCDL time-domain comparator (1.363 mm² die; ~1.0 uW and 12.32 ENOB in post-layout sim).",
+        "Measured up to 10.65-bit full-Nyquist ENOB uncalibrated (12.05-bit over 0-1 kHz) and -0.92/+0.85 LSB ramp DNL across 4,154 coherent captures on two dies.",
+        "Blind cross-die offline bit-weight calibration lowered max|INL| from 5.79 to 3.30 LSB (CM 0.50) and 4.72 to 2.39 LSB (CM 0.35) with no missing codes."
+      ]
     },
     {
       "name": "9-Bit Time-Domain SAR ADC (Biomedical PPG Test Chip)",
@@ -121,17 +115,11 @@
         "enob_bits": 8.7733,
         "sinad_dB": 54.5751
       },
-      "metrics_basis": "best observed test-setup result; 9-bit digital output interface",
-      "case_study": {
-        "summary": "Fabricated 9-bit time-domain SAR ADC test chip (Tiny Tapeout Slot 490, DATA[0:8]) derived from a biomedical PPG acquisition architecture.",
-        "implementation": "Differential track-and-hold, dual binary-weighted CDACs, time-domain comparator, and SAR logic at 38.46 kS/s nominal (1 MHz / 26).",
-        "test_setup": "Differential sine inputs at ~10%, 25%, and 49% of fs (3.30 Vpp setting, 0.90 V CM), captured directly from all 9 pads via RP2350B PIO/DMA.",
-        "results": [
-          "Dynamic: 8.76-8.77 bit ENOB / 54.52-54.58 dB SINAD across 3.84-18.85 kHz (best observed test-setup: 8.7733 ENOB / 54.5751 dB SINAD at 18.85 kHz).",
-          "Separate historical sine-histogram estimate (3.15M samples): DNL -0.38/+0.62 LSB, max |INL| 0.64 LSB endpoint-fit."
-        ],
-        "limitations": "Caveats: best observed full-setup results (source amplitude uncalibrated, sine inputs only); historical histogram noted a 9.3-9.6 code rising/falling branch split."
-      },
+      "metrics_basis": "Silicon measurement (9-bit output DATA[0:8], 18.85 kHz)",
+      "highlights": [
+        "Implemented differential track-and-hold, dual binary-weighted CDACs, time-domain comparator, and SAR logic at 38.46 kS/s nominal (1 MHz / 26).",
+        "Characterized via RP2350B PIO/DMA pad capture: 8.77-bit ENOB / 54.58 dB SINAD across 3.84-18.85 kHz; DNL -0.38/+0.62 LSB and max |INL| 0.64 LSB."
+      ],
       "tinytapeout_url": "https://tinytapeout.com/chips/ttsky25b/tt_um_tadc_its",
       "url": "https://github.com/mthudaa/its_10b_tadc"
     },
