@@ -517,33 +517,43 @@ const profiles = {
   }
 };
 const maxSource = 256 * 1024;
-const pic = el("layout");
 const names = ["Magic DRC", "KLayout DRC", "LVS", "PEX extraction", "Connectivity"];
-let scale = 1;
 let busy = false;
 
-
-function zoom(factor) {
-  scale = Math.min(5, Math.max(1, factor));
-  pic.style.width = scale * 100 + "%";
-  pic.style.height = scale * 100 + "%";
-  const pane = el("canvas");
-  pane.scrollLeft = (pane.scrollWidth - pane.clientWidth) / 2;
-  pane.scrollTop = (pane.scrollHeight - pane.clientHeight) / 2;
-}
-el("plus").onclick = () => zoom(scale * 1.5);
-el("minus").onclick = () => zoom(scale / 1.5);
-el("fit").onclick = () => zoom(1);
 
 // The opaque job handle stays in this tab. A new input invalidates the old download.
 let activeJob = null;
 let exampleArchive = null;
 let expiryTimer;
+let pendingArchive;
+
+// Preview and manual download share one request per live result. Failed requests
+// are retryable, and handles never appear in URLs or persistent storage.
+function getArchive() {
+  if (pendingArchive) return pendingArchive;
+  const job = activeJob;
+  const response = exampleArchive
+    ? fetch("examples/" + exampleArchive, {signal: AbortSignal.timeout(30000)})
+    : request({job, download:"zip"}, 120000);
+  const loading = response.then(async res => {
+    if (job && job === activeJob && res.status === 404)
+      setDownload(null, "Download expired. Run the layout again.");
+    if (!res.ok || (job && res.headers.get("Content-Type") !== "application/zip"))
+      throw Error("Archive unavailable");
+    return res.blob();
+  }).catch(error => {
+    if (pendingArchive === loading) pendingArchive = null;
+    throw error;
+  });
+  pendingArchive = loading;
+  return loading;
+}
 const zipButton = el("download");
 const downloadNote = el("downloadNote");
 
 function setDownload(job, note, archive = null) {
   clearTimeout(expiryTimer);
+  pendingArchive = null;
   activeJob = job;
   exampleArchive = archive;
   zipButton.disabled = !job && !archive;
@@ -585,16 +595,7 @@ zipButton.onclick = async () => {
   zipButton.disabled = true;
   zipButton.textContent = "Downloading…";
   try {
-    const response = await request({job, download:"zip"}, 120000);
-    if (job !== activeJob) return;
-    if (response.status === 404) {
-      setDownload(null, "Download expired. Run the layout again.");
-      return;
-    }
-    if (!response.ok || response.headers.get("Content-Type") !== "application/zip") {
-      throw new Error("Archive unavailable");
-    }
-    const archive = await response.blob();
+    const archive = await getArchive();
     if (job !== activeJob) return;
     saveBlob(archive, "-" + processSelect.value + ".zip");
     downloadNote.textContent = "Download started. Open the GDS in KLayout.";
@@ -640,16 +641,12 @@ function show(data, sample, job) {
   el("area").textContent = metric(data.area, "µm²");
   el("wire").textContent = metric(data.wire, "µm");
   el("cap").textContent = metric(data.capacitance, "fF");
-  pic.hidden = !sample && !data.image;
-  el("placeholder").hidden = !pic.hidden;
   el("placeholder").textContent = data.message || "Run layout to preview your design.";
-  document.querySelector(".zoom").hidden = pic.hidden;
-  if (!pic.hidden) {
-    pic.src = sample ? sample + ".png" : "data:image/png;base64," + data.image;
-    zoom(1);
-  } else {
-    pic.removeAttribute("src");
-  }
+  layoutViewer.show({
+    image: sample ? sample + ".png" : data.image ? "data:image/png;base64," + data.image : null,
+    archive: activeJob || exampleArchive ? getArchive() : null,
+    pdk: processSelect.value
+  });
 }
 
 function count() {

@@ -44,11 +44,8 @@ textarea{flex:1;min-width:0;resize:none;color:#bce7e7;padding-right:15px;backgro
 button:disabled,select:disabled{cursor:wait;opacity:.65}
 .notice,footer{font-size:12.5px}
 .viewport{position:relative}
-.canvas{background-color:#07121c;background-image:radial-gradient(#233647 .9px,transparent 1px);background-size:16px 16px;height:371px;overflow:auto}
-#layout{display:block;object-fit:contain;width:100%;height:100%;padding:14px;mix-blend-mode:lighten}
+.canvas{background-color:#07121c;background-image:radial-gradient(#233647 .9px,transparent 1px);background-size:16px 16px;height:371px;overflow:hidden;position:relative}
 [hidden]{display:none!important}
-.zoom{position:absolute;top:12px;right:12px;gap:3px}
-.zoom button{font:14px var(--mono);padding:7px 10px}
 #placeholder{padding:65px 25px 0;text-align:center;color:var(--muted)}
 .stats{border-top:1px solid var(--edge);display:grid;grid-template-columns:repeat(3,1fr);padding:15px 0;font-size:13px;flex:1;align-items:center}
 .stats div{padding-left:18px}
@@ -89,7 +86,6 @@ footer a{color:var(--accent)}
   strong,.row span,#badge{font-size:11px}
   .bar{font-size:12px}
   .canvas{height:350px}
-  #layout{padding-top:45px}
   #checks{gap:8px 14px;font-size:13px}
 }
 
@@ -127,3 +123,41 @@ td button{margin:2px 5px 2px 0;font-size:12px;padding:5px 10px}
   td:nth-child(2),td:nth-child(3){display:inline-block;font-size:12px;margin-right:14px}
   td button{min-height:34px}
 }
+
+/* The same viewer moves into a native modal for keyboard and touch inspection. */
+.viewport{display:flex;flex-direction:column;background:#07121c}
+#layout{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#layout:active{cursor:grabbing}
+#layout.measuring{cursor:crosshair}
+#layout:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
+.viewbar,.viewinfo{display:flex;align-items:center;gap:6px;padding:9px 12px;background:var(--panel)}
+.viewbar{border-bottom:1px solid var(--edge)}
+.viewbar button,#layerList button{padding:0 9px;height:32px;font-size:13px;display:flex;align-items:center;gap:6px}
+.viewbar button:disabled{cursor:default;opacity:.45}
+.viewbar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.viewbar button:is([aria-expanded=true],[aria-pressed=true]){color:var(--accent);border-color:var(--accent);background:#103834}
+.zoom{margin-left:auto;gap:0}
+.zoom button{min-width:32px;justify-content:center;border-radius:0;margin-left:-1px;font:14px var(--mono)}
+.zoom button:first-child{border-radius:7px 0 0 7px;font-size:18px}
+.zoom button:last-child{border-radius:0 7px 7px 0;font-size:18px}
+.zoom button:hover{z-index:1}
+.viewinfo{border-top:1px solid var(--edge);font:12px/1.4 var(--mono);color:var(--muted);justify-content:space-between;min-height:36px}
+#magnification{color:var(--accent);white-space:nowrap}
+#layerList{position:absolute;inset:6px auto auto 6px;max-height:calc(100% - 12px);width:min(245px,95%);background:#0e1d29fa;padding:0 10px 8px;border:1px solid #385362;border-radius:10px;box-shadow:0 8px 22px #0006;overflow:auto;overscroll-behavior:contain}
+#layerList div,#layerList label{display:flex;align-items:center;gap:8px;font-size:13px}
+#layerList div{position:sticky;top:0;background:#0e1d29;padding:9px 0}
+#layerList button{height:28px;font-size:12px}
+#layerList label{min-height:32px;cursor:pointer}
+#layerList input{accent-color:var(--accent);margin:0}
+#layerList small{margin-left:auto;color:var(--muted);font:11px var(--mono)}
+#layerList i{width:12px;height:12px;border-radius:3px}
+body:has(#wideView[open]){overflow:hidden}
+#wideView{width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:var(--bg);color:var(--text)}
+#wideView .viewport{height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#wideView .canvas{flex:1;min-height:0}
+@media(max-width:460px){
+  .viewbar,.viewinfo{gap:4px;padding:7px}
+  .viewbar button{padding-inline:6px;font-size:12px;gap:4px;height:36px}
+  .viewinfo{font-size:11px}
+}
+@media(max-width:355px){#layers svg,#ruler svg{display:none}}
