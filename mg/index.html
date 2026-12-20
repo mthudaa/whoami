@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://huda.tailab2252.ts.net; base-uri 'none'; form-action 'none'">
   <title>MG · SPICE to layout | M. Taufiqul Huda</title>
-  <link rel="stylesheet" href="lab.css?v=review1">
-  <script src="lab.js?v=review1" defer></script>
+  <link rel="stylesheet" href="lab.css?v=devices1">
+  <script src="lab.js?v=devices1" defer></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -19,28 +19,37 @@
   <div class="title">
     <div><div class="brand"><svg width="29" height="24" viewBox="0 0 29 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 22V3h6v13h6V3h6v19h8V3h-4M7 20v2h6v-2"/></svg> MG &nbsp; / &nbsp; CIRCUIT LAB</div>
       <h1>SPICE to layout</h1>
-      <p>Edit a subcircuit and run Professional + Hybrid layout with full RC extraction.</p>
+      <p>Route a circuit, characterize a device or build a common-centroid array.</p>
     </div>
     <div id="health">Connecting to worker…</div>
   </div>
+  <section class="panel selectors" aria-label="Design settings">
+    <label>Process
+      <select id="pdk"><option value="gf180mcuD">GF180MCU-D</option><option value="sky130A">SKY130A</option><option value="ihp-sg13g2">IHP SG13G2</option><option value="ihp-sg13cmos5l">IHP SG13CMOS5L</option></select>
+    </label>
+    <label>Workflow
+      <select id="flow"><option value="circuit">SPICE to layout</option><option value="device">Device characterization</option><option value="centroid">Common centroid</option></select>
+    </label>
+    <label><span id="libraryTitle">Circuit or primitive</span><select id="example"></select></label>
+    <label id="wellLabel">Isolation
+      <select id="well"><option value="auto">Automatic</option><option value="dnwell">Deep N-well</option></select>
+    </label>
+    <div class="guide"><p id="help" aria-live="polite"></p><a href="#catalog">Browse device models ↓</a></div>
+  </section>
   <div class="workspace">
     <section class="panel source">
-      <div class="panelbar"><h2>Netlist</h2>
-        <select id="example" aria-label="Load an example">
-          <option value="ota">5T OTA</option><option value="inv">Inverter</option>
-          <option value="custom">Custom SPICE</option>
-        </select>
+      <div class="panelbar"><h2 id="sourceTitle">Netlist</h2><span id="modeTag">Professional + Hybrid</span>
       </div>
       <div class="code"><pre id="lines" aria-hidden="true"></pre>
         <textarea id="spice" wrap="off" aria-label="SPICE subcircuit" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your .subckt here"></textarea>
       </div>
       <div class="sourcefoot">
-        <div class="row"><span>GF180MCU-D &nbsp; · &nbsp; 3.3 V</span><span id="count"></span></div>
-        <label class="reviewNotice"><input id="reviewConsent" type="checkbox">
-          <span>I agree to the site operator keeping my circuit and results privately for design review until removed. Submit only non-confidential SPICE.</span>
+        <div class="row"><span id="process"></span><span id="count"></span></div>
+        <label class="reviewNotice"><input id="reviewConsent" type="checkbox" autocomplete="off">
+          <span>I agree to the site operator keeping my input and results privately for design review until removed. Submit only non-confidential designs.</span>
         </label>
         <div class="actions"><button id="run">Run layout <span aria-hidden="true">→</span></button><button id="reset">Reset</button></div>
-        <p class="notice">Live downloads expire after 10 minutes. Saved examples and Save SPICE do not submit your design.</p>
+        <p class="notice">Live downloads expire after 10 minutes. Saving locally does not submit your design.</p>
       </div>
     </section>
     <section class="panel output">
@@ -72,25 +81,33 @@
       </div>
     </div>
   </section>
+  <section class="panel catalog" id="catalog">
+    <div class="row"><h2 id="catalogTitle">Device models</h2><span id="modelCount" aria-live="polite"></span></div>
+    <p>Choose a process above, then load an example. SPICE opens a routed circuit, Array builds a matched group, and Device characterizes one structure. Device-only models are unavailable in routed SPICE.</p>
+    <div class="filters">
+      <input type="search" id="modelSearch" aria-label="Find a device model" placeholder="Search names, families or pins">
+      <select id="modelGroup" aria-label="Filter by workflow">
+        <option value="">All workflows</option><option value="circuit">SPICE</option>
+        <option value="centroid">Array</option><option value="device">Device</option>
+      </select>
+    </div>
+    <div class="tableScroll" tabindex="0" aria-label="Model catalogue">
+      <table><thead><tr><th>Model or generator</th><th>Type</th><th>Pin order</th><th>Load example</th></tr></thead>
+      <tbody id="modelList"></tbody></table>
+    </div>
+  </section>
   <details>
-    <summary>Supported SPICE, limits and privacy</summary>
-    <p>Save SPICE copies the editor text to your device. Download ZIP works immediately for the saved OTA and inverter examples. For an edited circuit, run the layout first. Its ZIP is available for 10 minutes after successful verification. It includes the GDS, preview PNG, normalized input, schematic and extracted SPICE, verification summary and available LEF and Verilog views. The ZIP limit is 2 MiB. Editing or leaving this page clears your download link.</p>
-    <p>Professional mode checks matching and requires full RC extraction. Hybrid placement groups devices by connectivity, uses common-centroid arrays for recognized matching groups and reserves interconnect channels between rows. The demo uses the standard Hybrid well configuration.</p>
-    <p>Paste one flat <code>.subckt</code> with at least two pins and a matching <code>.ends</code>. Any topology within the supported grammar is welcome. MG validates the circuit before layout. Passing syntax checks does not guarantee a routable design.</p>
-    <ul>
-      <li>Use X instances and simple names starting with a letter. Use VDD and VSS for supply pins. Start comments with <code>*</code>. Use literal dimensions such as <code>W=2u L=500n</code>.</li>
-      <li>MOS · <code>nfet_03v3</code> or <code>pfet_03v3</code> with drain, gate, source, bulk and W/L below 10 µm. Optional nf and m from 1 to 4.</li>
-      <li>Resistor · <code>ppolyf_u</code> or <code>ppolyf_u_1k</code> with two terminals, bulk, r_width and r_length.</li>
-      <li>Capacitor · <code>cap_mim_2f0_m2m3_noshield</code> or <code>cap_mim_2f0_m4m5_noshield</code> with two terminals, c_width and c_length. Passive sizes up to 30 µm.</li>
-      <li>PNP · <code>pnp_05p00x05p00</code> with collector, base and emitter.</li>
-      <li>No fixed device count. Submit up to 64 KiB of ASCII SPICE. Large circuits may exceed the worker’s time or memory budget. No file references, SPICE commands, hierarchy, expressions or testbenches.</li>
-    </ul>
-    <p>Each accepted run is archived privately for review, including failed runs. The operator retains the submitted circuit without comment lines, normalized SPICE, status, metrics and any verified ZIP until manually removed. The review archive does not record IP addresses or download handles. The 10-minute limit applies to online results only.</p>
+    <summary>Supported devices, limits and privacy</summary>
+    <p>Choose a process and workflow, then select a template. Your edits stay in this tab when you switch templates. Select the same process and workflow when restoring an editor file. Save a local copy before reloading. The saved GF180 OTA and inverter ZIPs do not require computation. Live ZIPs expire after 10 minutes and contain only verified results within the 2 MiB archive budget.</p>
+    <p>SPICE to layout uses the Professional profile with Hybrid placement and full RC extraction. Enter a single flat .subckt with X instances, explicit bulk connections, short node names and literal dimensions. Use * for comment lines. The editor accepts up to 64 KiB of ASCII input, with 128 KiB after expansion. Includes, expressions, control commands and arbitrary files are disabled.</p>
+    <p>For parallel capacitors, resistors or BJTs, use m=4 to create four physical units. BJTs also accept par instead of m. MOS fingers use nf on GF180 and SKY130, and ng on IHP. MOS m and finger counts range from 1 to 4. Passive dimensions may be up to 30 µm. GF180 M2–M3 capacitors require the F verification deck. SG13CMOS5L excludes deep N-well.</p>
+    <p>Standalone generators use a single editable .device request with dimensions in µm. Their ZIP includes a nominal sweep CSV and extracted network. Planar LVS checks terminal connectivity. RF performance needs separate EM testing. A .centroid request uses comma-separated counts for 2–8 classes, at most 64 units per class and 128 overall, with at most one odd count. Each generated geometry needs its own verification.</p>
+    <p>Each accepted run is archived privately for review, including failed runs. The operator retains the submitted design without comment lines, normalized input, status, metrics and any verified ZIP until manually removed. The review archive does not record IP addresses or download handles. The 10-minute limit applies to online results only.</p>
     <p>One job runs at a time with four waiting slots. Up to four submissions per network address per 15 minutes and 36 per hour across the service. Requests use Tailscale Funnel. The queue keeps the network address or IPv6 prefix in memory for up to an hour for rate limiting.</p>
     <p>On the same Tailscale network as the worker, the browser may request local network access. You can always use the saved examples offline once the page has loaded.</p>
-    <p>The preview shows selected layers from the generated GDS. Extracted C is the sum of discrete extracted capacitances. PEX checks extraction only. This demo does not verify electrical performance or tapeout readiness.</p>
+    <p>The preview shows selected layers from the generated GDS. Extracted C is the sum of discrete extracted capacitances. PEX checks extraction only. Circuit layout does not verify electrical performance or tapeout readiness.</p>
   </details>
-  <footer>MG · GF180MCU-D &nbsp; / &nbsp; Built with <a href="https://pypi.org/project/glayout/">gLayout by the OpenFASOC Team</a> · Magic · KLayout · Netgen</footer>
+  <footer>MG · Circuit Lab &nbsp; / &nbsp; Built with <a href="https://pypi.org/project/glayout/">gLayout by the OpenFASOC Team</a> · Magic · KLayout · Netgen</footer>
 </main>
 </body>
 </html>
