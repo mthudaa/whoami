@@ -516,7 +516,7 @@ const profiles = {
     ]
   }
 };
-const maxSource = 64 * 1024;
+const maxSource = 256 * 1024;
 const pic = el("layout");
 const names = ["Magic DRC", "KLayout DRC", "LVS", "PEX extraction", "Connectivity"];
 let scale = 1;
@@ -658,7 +658,7 @@ function count() {
   const devices = lines.filter(line => /^\s*x/i.test(line)).length;
   el("lines").textContent = Array.from({length:n}, (_,i) => i+1).join("\n");
   el("count").textContent = editor.value.length > maxSource
-    ? "Over 64 KiB"
+    ? "Over 256 KiB"
     : flow.value !== "circuit" ? "Generator input" : devices + (devices === 1 ? " instance" : " instances") + " · " + n + " lines";
   el("lines").scrollTop = editor.scrollTop;
 }
@@ -741,6 +741,7 @@ function selectTemplate(reset=false) {
     const family = catalog.routed[key][0];
     template = ".centroid "+family+" model="+key+" counts=4,4"+(family==="res" ? " connection=parallel" : "");
     hint = "Edit counts per group. Optional width_um and length_um set the unit size." +
+      (family==="cap" ? " Automatic 2D grid. To set the grid, try counts=8,8 rows=4 cols=4." : "") +
       (family==="res" ? " Connections include parallel, matched and series." : "");
   } else {
     template = circuit(key);
@@ -890,7 +891,7 @@ async function post(payload) {
 async function run() {
   if (busy) return;
   if (requestText().length > maxSource || /[^\x00-\x7f]/.test(editor.value)) {
-    show({state:"invalid",message:"Use ASCII SPICE up to 64 KiB. Your text has been kept in the editor."});
+    show({state:"invalid",message:"Use ASCII SPICE up to 256 KiB. Your text has been kept in the editor."});
     editor.focus();
     return;
   }

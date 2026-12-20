@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://huda.tailab2252.ts.net; base-uri 'none'; form-action 'none'">
   <title>MG · SPICE to layout | M. Taufiqul Huda</title>
   <link rel="stylesheet" href="lab.css?v=devices1">
-  <script src="lab.js?v=devices1" defer></script>
+  <script src="lab.js?v=scale2" defer></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -99,9 +99,9 @@
   <details>
     <summary>Supported devices, limits and privacy</summary>
     <p>Choose a process and workflow, then select a template. Your edits stay in this tab when you switch templates. Select the same process and workflow when restoring an editor file. Save a local copy before reloading. The saved GF180 OTA and inverter ZIPs do not require computation. Live ZIPs expire after 10 minutes and contain only verified results within the 2 MiB archive budget.</p>
-    <p>SPICE to layout uses the Professional profile with Hybrid placement and full RC extraction. Enter a single flat .subckt with X instances, explicit bulk connections, short node names and literal dimensions. Use * for comment lines. The editor accepts up to 64 KiB of ASCII input, with 128 KiB after expansion. Includes, expressions, control commands and arbitrary files are disabled.</p>
-    <p>For parallel capacitors, resistors or BJTs, use m=4 to create four physical units. BJTs also accept par instead of m. MOS fingers use nf on GF180 and SKY130, and ng on IHP. MOS m and finger counts range from 1 to 4. Passive dimensions may be up to 30 µm. GF180 M2–M3 capacitors require the F verification deck. SG13CMOS5L excludes deep N-well.</p>
-    <p>Standalone generators use a single editable .device request with dimensions in µm. Their ZIP includes a nominal sweep CSV and extracted network. Planar LVS checks terminal connectivity. RF performance needs separate EM testing. A .centroid request uses comma-separated counts for 2–8 classes, at most 64 units per class and 128 overall, with at most one odd count. Each generated geometry needs its own verification.</p>
+    <p>SPICE to layout uses the Professional profile with Hybrid placement and full RC extraction. Enter a single flat .subckt with X instances, explicit bulk connections, short node names and literal dimensions. Use * for comment lines. There is no fixed transistor count limit. The editor accepts 256 KiB of ASCII input. The worker budgets 512 KiB for expanded units and 180 seconds for computation. Large circuits may exceed these resources or fail physical checks. Includes, expressions, control commands and arbitrary files are disabled.</p>
+    <p>For parallel capacitors, resistors or BJTs, use m=4 to create four physical units. BJTs also accept par instead of m. MOS fingers use nf on GF180 and SKY130, and ng on IHP. Use positive integers for MOS m and finger counts. Keep the drawn finger width within the selected PDK rules. Passive dimensions may be up to 30 µm. GF180 M2–M3 capacitors require the F verification deck. SG13CMOS5L excludes deep N-well.</p>
+    <p>Standalone generators use a single editable .device request with dimensions in µm. Their ZIP includes a nominal sweep CSV and extracted network. Planar LVS checks terminal connectivity. RF performance needs separate EM testing. A .centroid request uses comma-separated counts for two or more classes, with at most one odd count. Capacitor arrays choose a grid automatically. For a manual 4 × 4 grid, try .centroid cap counts=8,8 rows=4 cols=4. Each generated geometry needs its own verification.</p>
     <p>Each accepted run is archived privately for review, including failed runs. The operator retains the submitted design without comment lines, normalized input, status, metrics and any verified ZIP until manually removed. The review archive does not record IP addresses or download handles. The 10-minute limit applies to online results only.</p>
     <p>Submit as many designs as you like. One job runs at a time with four waiting slots. If the queue is full, try again when a slot opens. Requests use Tailscale Funnel.</p>
     <p>On the same Tailscale network as the worker, the browser may request local network access. You can always use the saved examples offline once the page has loaded.</p>
