@@ -85,6 +85,14 @@
       ]
     }
   ],
+  "mg_lab": {
+    "name": "MG Circuit Lab",
+    "summary": "I built MG on our IEEE SSCS Chipathon project, Microelectronic Block Generator (MBG). It converts SPICE netlists into analog layouts and runs DRC, LVS and parasitic extraction.",
+    "demo": "Inspect the five-transistor OTA layer by layer, or try a non-confidential circuit and download its GDS and verification reports.",
+    "processes": ["GF180MCU-D", "SKY130A", "IHP SG13G2", "IHP SG13CMOS5L"],
+    "source": "https://github.com/mthudaa/mg",
+    "example": "5T OTA · GF180MCU-D"
+  },
   "selected_projects": [
     {
       "name": "14-Bit Ultra-Low-Power Time-Domain SAR ADC",
@@ -148,7 +156,7 @@
         "Implemented deterministic pre-layout/PEX verification gates and reproducible run logs across OTA, comparator, and voltage-reference blocks to reject invalid AI-generated outputs."
       ],
       "url": "https://github.com/mthudaa/Microelectronic-Block-Generator",
-      "mg_demo": true
+      "mg_predecessor": true
     },
     {
       "name": "Time-Domain SAR ADC (UNIC-CASS 2024)",

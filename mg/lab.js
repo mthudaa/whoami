@@ -1,4 +1,16 @@
 "use strict";
+// The résumé dialog already provides its own navigation.
+const resumeDialog = window.frameElement?.closest("#mg-dialog");
+if (resumeDialog) {
+  document.querySelector("header").hidden = true;
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector("dialog[open]")) {
+      event.preventDefault();
+      resumeDialog.close();
+    }
+  });
+}
+
 // Previews from verified MG runs on the demo worker.
 const samples = {
   "ota": {
