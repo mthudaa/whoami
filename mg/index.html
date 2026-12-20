@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#091119">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://huda.tailab2252.ts.net; base-uri 'none'; form-action 'none'">
+  <title>MG · SPICE to layout | M. Taufiqul Huda</title>
+  <link rel="stylesheet" href="lab.css">
+  <script src="lab.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a href="../" class="home">← &nbsp; M. Taufiqul Huda</a>
+  <a href="https://github.com/mthudaa/mg" rel="noopener">MG on GitHub ↗</a>
+</div></header>
+<main class="wrap">
+  <div class="title">
+    <div><div class="brand"><svg width="29" height="24" viewBox="0 0 29 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 22V3h6v13h6V3h6v19h8V3h-4M7 20v2h6v-2"/></svg> MG &nbsp; / &nbsp; CIRCUIT LAB</div>
+      <h1>SPICE to layout</h1>
+      <p>Edit a subcircuit, generate its layout and inspect the physical checks.</p>
+    </div>
+    <div id="health">Connecting to worker…</div>
+  </div>
+  <div class="workspace">
+    <section class="panel source">
+      <div class="panelbar"><h2>Netlist</h2>
+        <select id="example" aria-label="Load an example">
+          <option value="ota">5T OTA</option><option value="inv">Inverter</option>
+          <option value="custom">Custom SPICE</option>
+        </select>
+      </div>
+      <div class="code"><pre id="lines" aria-hidden="true"></pre>
+        <textarea id="spice" wrap="off" maxlength="8192" aria-label="SPICE subcircuit" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your .subckt here"></textarea>
+      </div>
+      <div class="sourcefoot">
+        <div class="row"><span>GF180MCU-D &nbsp; · &nbsp; 3.3 V</span><span id="count"></span></div>
+        <div class="actions"><button id="run">Run layout <span aria-hidden="true">→</span></button><button id="reset">Reset</button></div>
+        <p class="notice">Use only non-confidential designs. Running sends SPICE to a shared worker. Temporary files are cleared after each job. Results expire from the queue after 10 minutes.</p>
+      </div>
+    </section>
+    <section class="panel output">
+      <div class="panelbar"><h2>Layout preview</h2><span id="badge">Saved example</span></div>
+      <div class="viewport">
+        <div class="canvas" id="canvas">
+          <img id="layout" alt="Physical layout rendered from generated GDS" draggable="false" hidden>
+          <div id="placeholder" hidden></div>
+        </div>
+        <div class="zoom"><button aria-label="Zoom out" id="minus">−</button><button aria-label="Fit layout" id="fit">Fit</button><button aria-label="Zoom in" id="plus">+</button></div>
+      </div>
+      <div class="stats">
+        <div>Area<strong id="area">—</strong></div><div>Wire length<strong id="wire">—</strong></div><div>Extracted C<strong id="cap">—</strong></div>
+      </div>
+    </section>
+  </div>
+  <section class="panel verification">
+    <div class="row"><h2>Verification</h2><span id="duration"></span></div>
+    <p id="message" role="status" aria-live="polite"></p>
+    <div id="checks"></div>
+  </section>
+  <details>
+    <summary>Supported SPICE, limits and privacy</summary>
+    <p>Paste one flat <code>.subckt</code> with 2–12 pins and a matching <code>.ends</code>. Any topology within the supported grammar is welcome. MG validates the circuit before layout. Passing syntax checks does not guarantee a routable design.</p>
+    <ul>
+      <li>Use X instances and simple names starting with a letter. Use VDD and VSS for supply pins. Start comments with <code>*</code>. Use literal dimensions such as <code>W=2u L=500n</code>.</li>
+      <li>MOS · <code>nfet_03v3</code> or <code>pfet_03v3</code> with drain, gate, source, bulk and W/L below 10 µm. Optional nf and m from 1 to 4.</li>
+      <li>Resistor · <code>ppolyf_u</code> or <code>ppolyf_u_1k</code> with two terminals, bulk, r_width and r_length.</li>
+      <li>Capacitor · <code>cap_mim_2f0_m2m3_noshield</code> or <code>cap_mim_2f0_m4m5_noshield</code> with two terminals, c_width and c_length. Passive sizes up to 30 µm.</li>
+      <li>PNP · <code>pnp_05p00x05p00</code> with collector, base and emitter.</li>
+      <li>Up to 12 devices, 32 units including fingers, 16 nodes, 16 terminals per node, 8 KiB ASCII and 100 lines. No file references, SPICE commands, hierarchy, expressions or testbenches.</li>
+    </ul>
+    <p>One job runs at a time with four waiting slots. Up to four submissions per network address per 15 minutes and 36 per hour across the service. Requests use Tailscale Funnel. The queue keeps the network address or IPv6 prefix in memory for up to an hour for rate limiting.</p>
+    <p>On the same Tailscale network as the worker, the browser may request local network access. You can always use the saved examples offline once the page has loaded.</p>
+    <p>The preview shows selected layers from the generated GDS. Extracted C is the sum of discrete extracted capacitances. PEX checks extraction only. This demo does not verify electrical performance or tapeout readiness.</p>
+  </details>
+  <footer>MG · GF180MCU-D &nbsp; / &nbsp; Built with <a href="https://pypi.org/project/glayout/">gLayout by the OpenFASOC Team</a> · Magic · KLayout · Netgen</footer>
+</main>
+</body>
+</html>

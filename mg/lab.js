@@ -1,0 +1,188 @@
+"use strict";
+// Previews from verified MG runs on the demo worker.
+const samples = {
+  "ota": {
+    "spice": ".subckt ota VDD VSS INN INP OUT VB\nXM1 N1 INN TAIL VSS nfet_03v3 W=2u L=1u\nXM2 OUT INP TAIL VSS nfet_03v3 W=2u L=1u\nXM3 N1 N1 VDD VDD pfet_03v3 W=4u L=1u\nXM4 OUT N1 VDD VDD pfet_03v3 W=4u L=1u\nXM5 TAIL VB VSS VSS nfet_03v3 W=2u L=1u\n.ends ota",
+    "state": "done",
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "devices": 5,
+    "message": "Physical checks passed.",
+    "size": [
+      78.2,
+      117.99
+    ],
+    "area": 9226.82,
+    "wire": 623.7,
+    "capacitance": 142.115,
+    "elapsed": 32.2
+  },
+  "inv": {
+    "spice": ".subckt inv IN OUT VDD VSS\nXM1 OUT IN VSS VSS nfet_03v3 W=2u L=0.5u nf=2\nXM2 OUT IN VDD VDD pfet_03v3 W=4u L=0.5u nf=2\n.ends inv",
+    "state": "done",
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "devices": 2,
+    "message": "Physical checks passed.",
+    "size": [
+      60.84,
+      80.035
+    ],
+    "area": 4869.33,
+    "wire": 279.51,
+    "capacitance": 71.5053,
+    "elapsed": 23.6
+  }
+};
+const API = "https://huda.tailab2252.ts.net/mg-demo/api";
+const el = id => document.getElementById(id);
+const editor = el("spice");
+const pic = el("layout");
+const names = ["Magic DRC", "KLayout DRC", "LVS", "PEX extraction", "Connectivity"];
+let scale = 1;
+let busy = false;
+let original = "ota";
+
+function zoom(factor) {
+  scale = Math.min(5, Math.max(1, factor));
+  pic.style.width = scale * 100 + "%";
+  pic.style.height = scale * 100 + "%";
+  const pane = el("canvas");
+  pane.scrollLeft = (pane.scrollWidth - pane.clientWidth) / 2;
+  pane.scrollTop = (pane.scrollHeight - pane.clientHeight) / 2;
+}
+el("plus").onclick = () => zoom(scale * 1.5);
+el("minus").onclick = () => zoom(scale / 1.5);
+el("fit").onclick = () => zoom(1);
+
+function show(data, sample) {
+  const ok = data.state === "done";
+  const error = ["invalid", "failed"].includes(data.state);
+  el("message").textContent = data.message || "Run the current netlist to see the checks.";
+  el("message").className = error ? "error" : "";
+  el("duration").textContent = data.elapsed ? data.devices + " devices · " + data.elapsed + " s" : "";
+  el("badge").textContent = sample ? "Saved example" : ok ? "Live result" : error ? "Check required" : "Awaiting result";
+  el("badge").className = error ? "error" : ok ? "ok" : "";
+  el("checks").replaceChildren(...names.map((name, i) => {
+    const item = document.createElement("span");
+    item.className = data.checks ? data.checks[i] ? "pass" : "failed" : "";
+    item.textContent = name;
+    item.setAttribute("aria-label", name + (data.checks?.[i] ? " passed" : " unverified"));
+    return item;
+  }));
+  const metric = (v, unit) => Number.isFinite(v) ? v.toFixed(2) + " " + unit : "—";
+  el("area").textContent = metric(data.area, "µm²");
+  el("wire").textContent = metric(data.wire, "µm");
+  el("cap").textContent = metric(data.capacitance, "fF");
+  pic.hidden = !sample && !data.image;
+  el("placeholder").hidden = !pic.hidden;
+  el("placeholder").textContent = data.message || "Run layout to preview your design.";
+  document.querySelector(".zoom").hidden = pic.hidden;
+  if (!pic.hidden) {
+    pic.src = sample ? sample + ".png" : "data:image/png;base64," + data.image;
+    zoom(1);
+  } else {
+    pic.removeAttribute("src");
+  }
+}
+
+function count() {
+  const n = editor.value.split("\n").length;
+  el("lines").textContent = Array.from({length:n}, (_,i) => i+1).join("\n");
+  el("count").textContent = n + " lines";
+  el("lines").scrollTop = editor.scrollTop;
+}
+function load(key) {
+  if (key !== "custom") original = key;
+  el("example").value = key;
+  editor.value = samples[key]?.spice || "";
+  count();
+  show(samples[key] || {}, samples[key] ? key : null);
+}
+el("example").onchange = event => load(event.target.value);
+editor.oninput = () => {
+  count();
+  el("example").value = "custom";
+  show({});
+};
+editor.onscroll = () => { el("lines").scrollTop = editor.scrollTop; };
+el("reset").onclick = () => load(original);
+load("ota");
+
+async function health() {
+  const node = el("health");
+  try {
+    const r = await fetch(API, {signal: AbortSignal.timeout(7000), credentials:"omit"});
+    if (!r.ok || (await r.json()).status !== "online") throw Error();
+    node.className = "online";
+    node.textContent = "Worker online";
+  } catch {
+    node.className = "";
+    node.textContent = "Worker unreachable · saved examples available";
+  }
+}
+async function post(payload) {
+  const r = await fetch(API, {method:"POST", headers:{"Content-Type":"application/json"},
+    credentials:"omit", body:JSON.stringify(payload), signal:AbortSignal.timeout(15000)});
+  const body = await r.json();
+  if (!r.ok) throw new Error(body.error || "Request failed.");
+  return body;
+}
+
+async function run() {
+  if (busy) return;
+  if (!editor.value.trim()) {
+    show({state:"invalid",message:"Paste a SPICE subcircuit or load an example."});
+    editor.focus();
+    return;
+  }
+  busy = true;
+  editor.readOnly = true;
+  for (const id of ["example","reset","run"]) el(id).disabled = true;
+  el("run").textContent = "Checking SPICE…";
+  show({message:"Validating your subcircuit…"});
+  try {
+    const {job} = await post({spice:editor.value});
+    if (!job) throw Error("The worker could not accept this job.");
+    const start = Date.now();
+    while (Date.now()-start < 18*60000) {
+      await new Promise(resolve => setTimeout(resolve, 2500));
+      const result = await post({job});
+      if (!["queued","running"].includes(result.state)) {
+        show(result);
+        return;
+      }
+      const status = result.state === "queued" ? "Waiting in queue" : "Checking netlist, layout and extraction";
+      const message = status + " · " + Math.round((Date.now()-start)/1000) + " s";
+      el("run").textContent = result.state === "queued" ? "Queued…" : "Running…";
+      el("placeholder").textContent = message;
+      el("message").textContent = message;
+    }
+    throw Error("The job did not finish in time.");
+  } catch (error) {
+    const msg = error instanceof TypeError || error instanceof SyntaxError || error.name === "TimeoutError"
+      ? "Cannot reach the demo worker. Please try again later." : error.message;
+    show({state:"invalid",message:msg});
+  } finally {
+    busy = false;
+    editor.readOnly = false;
+    for (const id of ["example","reset","run"]) el(id).disabled = false;
+    el("run").textContent = "Run layout →";
+    health();
+  }
+}
+el("run").onclick = run;
+editor.onkeydown = e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run();
+};
+health();

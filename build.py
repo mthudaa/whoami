@@ -267,6 +267,8 @@ def render_projects(cv):
             f'<a class="btn" href="{url(p[key])}" target="_blank" rel="noopener">{label} {icon("out")}</a>'
             for key, label in (("tinytapeout_url", "Chip slot 490"), ("url", "Source repository"))
             if p.get(key)]
+        if p.get("mg_demo"):
+            buttons.insert(0, '<a class="btn" href="./mg/">Try MG · SPICE to layout →</a>')
         link = f'<div class="btns">{"".join(buttons)}</div>' if buttons else ""
         cards.append(
             f'<article class="card rv"><h3>{esc(p["name"])}</h3>'
