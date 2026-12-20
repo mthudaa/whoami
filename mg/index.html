@@ -19,7 +19,7 @@
   <div class="title">
     <div><div class="brand"><svg width="29" height="24" viewBox="0 0 29 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 22V3h6v13h6V3h6v19h8V3h-4M7 20v2h6v-2"/></svg> MG &nbsp; / &nbsp; CIRCUIT LAB</div>
       <h1>SPICE to layout</h1>
-      <p>Edit a subcircuit, generate its layout and inspect the physical checks.</p>
+      <p>Edit a subcircuit and run Professional + Hybrid layout with full RC extraction.</p>
     </div>
     <div id="health">Connecting to worker…</div>
   </div>
@@ -61,6 +61,7 @@
   </section>
   <details>
     <summary>Supported SPICE, limits and privacy</summary>
+    <p>Professional mode checks matching and requires full RC extraction. Hybrid placement groups devices by connectivity, uses common-centroid arrays for recognized matching groups and reserves interconnect channels between rows. The demo uses the standard Hybrid well configuration.</p>
     <p>Paste one flat <code>.subckt</code> with at least two pins and a matching <code>.ends</code>. Any topology within the supported grammar is welcome. MG validates the circuit before layout. Passing syntax checks does not guarantee a routable design.</p>
     <ul>
       <li>Use X instances and simple names starting with a letter. Use VDD and VSS for supply pins. Start comments with <code>*</code>. Use literal dimensions such as <code>W=2u L=500n</code>.</li>

@@ -4,6 +4,7 @@ const samples = {
   "ota": {
     "spice": ".subckt ota VDD VSS INN INP OUT VB\nXM1 N1 INN TAIL VSS nfet_03v3 W=2u L=1u\nXM2 OUT INP TAIL VSS nfet_03v3 W=2u L=1u\nXM3 N1 N1 VDD VDD pfet_03v3 W=4u L=1u\nXM4 OUT N1 VDD VDD pfet_03v3 W=4u L=1u\nXM5 TAIL VB VSS VSS nfet_03v3 W=2u L=1u\n.ends ota",
     "state": "done",
+    "message": "Professional + Hybrid \u00b7 Physical checks passed.",
     "checks": [
       true,
       true,
@@ -12,19 +13,23 @@ const samples = {
       true
     ],
     "devices": 5,
-    "message": "Physical checks passed.",
+    "profile": "professional",
+    "placement": "hybrid",
+    "routing": "unified",
+    "centroids": 2,
     "size": [
-      78.2,
-      117.99
+      18.0,
+      29.52
     ],
-    "area": 9226.82,
-    "wire": 623.7,
-    "capacitance": 142.115,
-    "elapsed": 32.2
+    "area": 531.36,
+    "wire": 142.96,
+    "capacitance": 38.9701,
+    "elapsed": 13.3
   },
   "inv": {
     "spice": ".subckt inv IN OUT VDD VSS\nXM1 OUT IN VSS VSS nfet_03v3 W=2u L=0.5u nf=2\nXM2 OUT IN VDD VDD pfet_03v3 W=4u L=0.5u nf=2\n.ends inv",
     "state": "done",
+    "message": "Professional + Hybrid \u00b7 Physical checks passed.",
     "checks": [
       true,
       true,
@@ -33,15 +38,18 @@ const samples = {
       true
     ],
     "devices": 2,
-    "message": "Physical checks passed.",
+    "profile": "professional",
+    "placement": "hybrid",
+    "routing": "unified",
+    "centroids": 0,
     "size": [
-      60.84,
-      80.035
+      20.6,
+      20.6
     ],
-    "area": 4869.33,
-    "wire": 279.51,
-    "capacitance": 71.5053,
-    "elapsed": 23.6
+    "area": 424.36,
+    "wire": 73.68,
+    "capacitance": 14.5532,
+    "elapsed": 12.8
   }
 };
 const API = "https://huda.tailab2252.ts.net/mg-demo/api";
@@ -70,6 +78,9 @@ function show(data, sample) {
   const ok = data.state === "done";
   const error = ["invalid", "failed"].includes(data.state);
   el("message").textContent = data.message || "Run the current netlist to see the checks.";
+  if (data.centroids > 0) {
+    el("message").textContent += " Common-centroid groups detected · " + data.centroids;
+  }
   el("message").className = error ? "error" : "";
   el("duration").textContent = data.elapsed ? data.devices + " devices · " + data.elapsed + " s" : "";
   el("badge").textContent = sample ? "Saved example" : ok ? "Live result" : error ? "Check required" : "Awaiting result";
