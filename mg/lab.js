@@ -74,7 +74,75 @@ el("plus").onclick = () => zoom(scale * 1.5);
 el("minus").onclick = () => zoom(scale / 1.5);
 el("fit").onclick = () => zoom(1);
 
-function show(data, sample) {
+// The opaque job handle stays in this tab. A new input invalidates the old download.
+let activeJob = null;
+let expiryTimer;
+const zipButton = el("download");
+const downloadNote = el("downloadNote");
+
+function setDownload(job, note) {
+  clearTimeout(expiryTimer);
+  activeJob = job;
+  zipButton.disabled = !job;
+  zipButton.textContent = "Download ZIP";
+  downloadNote.textContent = note;
+  if (job) {
+    expiryTimer = setTimeout(() => setDownload(null, "Download expired. Run the layout again."), 600000);
+  }
+}
+
+function saveBlob(blob, suffix) {
+  const cell = editor.value.match(/^\s*\.subckt\s+([A-Za-z][A-Za-z0-9_]{0,23})\b/im)?.[1] || "design";
+  const link = document.createElement("a");
+  link.download = "mg-" + cell + suffix;
+  link.href = URL.createObjectURL(blob);
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+
+el("saveSource").onclick = () => {
+  saveBlob(new Blob([editor.value], {type:"text/plain;charset=utf-8"}), ".spice");
+};
+zipButton.onclick = async () => {
+  const job = activeJob;
+  if (!job) return;
+  zipButton.disabled = true;
+  zipButton.textContent = "Downloading…";
+  try {
+    const response = await request({job, download:"zip"});
+    if (job !== activeJob) return;
+    if (response.status === 404) {
+      setDownload(null, "Download expired. Run the layout again.");
+      return;
+    }
+    if (!response.ok || response.headers.get("Content-Type") !== "application/zip") {
+      throw new Error("Archive unavailable");
+    }
+    const archive = await response.blob();
+    if (job !== activeJob) return;
+    saveBlob(archive, "-gf180mcuD.zip");
+    downloadNote.textContent = "Download started. Open demo.gds in KLayout.";
+  } catch {
+    if (job === activeJob) downloadNote.textContent = "Download failed. Try again before the job expires.";
+  } finally {
+    if (job === activeJob) {
+      zipButton.disabled = false;
+      zipButton.textContent = "Download ZIP";
+    }
+  }
+};
+
+function show(data, sample, job) {
+  el("saveSource").disabled = !editor.value.trim();
+  if (job && data.state === "done" && data.downloadable) {
+    setDownload(job, "GDS, SPICE, PEX, preview and checks · Available for 10 minutes after completion.");
+  } else if (job && data.state === "done") {
+    setDownload(null, "This run has no downloadable archive.");
+  } else {
+    setDownload(null, "Run a layout that passes verification to download the ZIP.");
+  }
   const ok = data.state === "done";
   const error = ["invalid", "failed"].includes(data.state);
   el("message").textContent = data.message || "Run the current netlist to see the checks.";
@@ -147,9 +215,13 @@ async function health() {
     node.textContent = "Worker unreachable · saved examples available";
   }
 }
-async function post(payload) {
-  const r = await fetch(API, {method:"POST", headers:{"Content-Type":"application/json"},
+function request(payload) {
+  return fetch(API, {method:"POST", headers:{"Content-Type":"application/json"},
     credentials:"omit", body:JSON.stringify(payload), signal:AbortSignal.timeout(15000)});
+}
+
+async function post(payload) {
+  const r = await request(payload);
   const body = await r.json();
   if (!r.ok) throw new Error(body.error || "Request failed.");
   return body;
@@ -180,7 +252,7 @@ async function run() {
       await new Promise(resolve => setTimeout(resolve, 2500));
       const result = await post({job});
       if (!["queued","running"].includes(result.state)) {
-        show(result);
+        show(result, null, job);
         return;
       }
       const status = result.state === "queued" ? "Waiting in queue" : "Checking netlist, layout and extraction";

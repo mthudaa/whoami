@@ -58,9 +58,20 @@
     <div class="row"><h2>Verification</h2><span id="duration"></span></div>
     <p id="message" role="status" aria-live="polite"></p>
     <div id="checks"></div>
+    <div class="downloads">
+      <div>
+        <h2>Design files</h2>
+        <p class="notice" id="downloadNote" role="status"></p>
+      </div>
+      <div class="fileButtons">
+        <button id="saveSource" title="Save the current editor text locally">Save SPICE</button>
+        <button id="download" disabled aria-describedby="downloadNote">Download ZIP</button>
+      </div>
+    </div>
   </section>
   <details>
     <summary>Supported SPICE, limits and privacy</summary>
+    <p>Save SPICE copies the editor text to your device. Download ZIP is available for 10 minutes after a successful live run. It includes the GDS, preview PNG, normalized input, schematic and extracted SPICE, verification summary and available LEF and Verilog views. The ZIP limit is 2 MiB. Editing or leaving this page clears your download link.</p>
     <p>Professional mode checks matching and requires full RC extraction. Hybrid placement groups devices by connectivity, uses common-centroid arrays for recognized matching groups and reserves interconnect channels between rows. The demo uses the standard Hybrid well configuration.</p>
     <p>Paste one flat <code>.subckt</code> with at least two pins and a matching <code>.ends</code>. Any topology within the supported grammar is welcome. MG validates the circuit before layout. Passing syntax checks does not guarantee a routable design.</p>
     <ul>

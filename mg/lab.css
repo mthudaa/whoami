@@ -48,6 +48,11 @@ button:disabled,select:disabled{cursor:wait;opacity:.65}
 .stats div{padding-left:18px}
 .stats div+div{border-left:1px solid var(--edge)}
 strong{display:block;font:600 15px/1.6 var(--mono);color:var(--text);margin-top:4px}
+.downloads,.fileButtons{display:flex;gap:10px;align-items:center}
+.downloads{justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--edge);margin-top:18px;padding-top:16px}
+#downloadNote{margin-top:4px}
+#download:enabled{color:var(--accent);border-color:var(--accent)}
+#download:disabled,#saveSource:disabled{cursor:default}
 .verification{margin-top:18px;padding:18px 20px}
 #message{font-size:14px;margin:5px 0 14px}
 #checks{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:14px}
@@ -68,6 +73,8 @@ footer a{color:var(--accent)}
   .canvas{height:420px}
 }
 @media(max-width:520px){
+  .fileButtons{width:100%}
+  .fileButtons button{flex:1;padding-inline:7px}
   pre,textarea{font-size:12px;padding-top:12px}
   pre{width:43px;padding-right:7px;height:222px}
   .code{min-height:222px}
