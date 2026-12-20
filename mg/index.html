@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://huda.tailab2252.ts.net; base-uri 'none'; form-action 'none'">
   <title>MG · SPICE to layout | M. Taufiqul Huda</title>
-  <link rel="stylesheet" href="lab.css?v=devices1">
-  <script src="lab.js?v=scale2" defer></script>
+  <link rel="stylesheet" href="lab.css?v=mos1">
+  <script src="lab.js?v=mos1" defer></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -48,7 +48,8 @@
         <label class="reviewNotice"><input id="reviewConsent" type="checkbox" autocomplete="off">
           <span>I agree to the site operator keeping my input and results privately for design review until removed. Submit only non-confidential designs.</span>
         </label>
-        <div class="actions"><button id="run">Run layout <span aria-hidden="true">→</span></button><button id="reset">Reset</button></div>
+        <p id="validation" role="status" aria-live="polite" hidden></p>
+        <div class="actions"><button id="validate">Validate</button><button id="run">Generate <span aria-hidden="true">→</span></button><button id="reset">Reset</button></div>
         <p class="notice">Live downloads expire after 10 minutes. Saving locally does not submit your design.</p>
       </div>
     </section>
@@ -100,7 +101,7 @@
     <summary>Supported devices, limits and privacy</summary>
     <p>Choose a process and workflow, then select a template. Your edits stay in this tab when you switch templates. Select the same process and workflow when restoring an editor file. Save a local copy before reloading. The saved GF180 OTA and inverter ZIPs do not require computation. Live ZIPs expire after 10 minutes and contain only verified results within the 2 MiB archive budget.</p>
     <p>SPICE to layout uses the Professional profile with Hybrid placement and full RC extraction. Enter a single flat .subckt with X instances, explicit bulk connections, short node names and literal dimensions. Use * for comment lines. There is no fixed transistor count limit. The editor accepts 256 KiB of ASCII input. The worker budgets 512 KiB for expanded units and 180 seconds for computation. Large circuits may exceed these resources or fail physical checks. Includes, expressions, control commands and arbitrary files are disabled.</p>
-    <p>For parallel capacitors, resistors or BJTs, use m=4 to create four physical units. BJTs also accept par instead of m. MOS fingers use nf on GF180 and SKY130, and ng on IHP. Use positive integers for MOS m and finger counts. Keep the drawn finger width within the selected PDK rules. Passive dimensions may be up to 30 µm. GF180 M2–M3 capacitors require the F verification deck. SG13CMOS5L excludes deep N-well.</p>
+    <p>For parallel capacitors, resistors or BJTs, use m=4 to create four physical units. BJTs also accept par instead of m. MOS fingers use nf on GF180 and SKY130, and ng on IHP. Use positive integers for MOS m and finger counts. W is the total width of one transistor. Each finger has width W/nf (W/ng on IHP). Parallel copies give an effective width of W × m. Validate checks input syntax, supported models and MOS dimensions without queuing a layout. Generate runs the full netlist and physical checks. Passive dimensions may be up to 30 µm. GF180 M2–M3 capacitors require the F verification deck. SG13CMOS5L excludes deep N-well.</p>
     <p>Standalone generators use a single editable .device request with dimensions in µm. Their ZIP includes a nominal sweep CSV and extracted network. Planar LVS checks terminal connectivity. RF performance needs separate EM testing. A .centroid request uses comma-separated counts for two or more classes, with at most one odd count. Capacitor arrays choose a grid automatically. For a manual 4 × 4 grid, try .centroid cap counts=8,8 rows=4 cols=4. Each generated geometry needs its own verification.</p>
     <p>Each accepted run is archived privately for review, including failed runs. The operator retains the submitted design without comment lines, normalized input, status, metrics and any verified ZIP until manually removed. The review archive does not record IP addresses or download handles. The 10-minute limit applies to online results only.</p>
     <p>Submit as many designs as you like. One job runs at a time with four waiting slots. If the queue is full, try again when a slot opens. Requests use Tailscale Funnel.</p>

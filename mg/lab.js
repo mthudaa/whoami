@@ -585,7 +585,7 @@ zipButton.onclick = async () => {
   zipButton.disabled = true;
   zipButton.textContent = "Downloading…";
   try {
-    const response = await request({job, download:"zip"});
+    const response = await request({job, download:"zip"}, 120000);
     if (job !== activeJob) return;
     if (response.status === 404) {
       setDownload(null, "Download expired. Run the layout again.");
@@ -679,7 +679,7 @@ function updateLabels() {
   el("sourceTitle").textContent = mode === "circuit" ? "Netlist" : "Generator request";
   el("modeTag").textContent = {circuit:"Professional + Hybrid",device:"RC + 27 °C sweep",centroid:"Matched array"}[mode];
   el("saveSource").textContent = mode === "circuit" ? "Save SPICE" : "Save request";
-  el("run").textContent = {circuit:"Run layout →",device:"Characterize →",centroid:"Build array →"}[mode];
+  el("run").textContent = {circuit:"Generate →",device:"Characterize →",centroid:"Build array →"}[mode];
   el("wellLabel").hidden = mode !== "circuit";
   el("well").disabled = processSelect.value === "ihp-sg13cmos5l";
   el("process").textContent = processSelect.selectedOptions[0].textContent;
@@ -759,6 +759,7 @@ function selectTemplate(reset=false) {
   refreshEditor();
 }
 function refreshEditor() {
+  el("validation").hidden = true;
   count();
   const key = library.value;
   const saved = processSelect.value==="gf180mcuD" && el("well").value==="auto" &&
@@ -876,9 +877,9 @@ async function health() {
     node.textContent = "Worker unreachable · saved examples available";
   }
 }
-function request(payload) {
+function request(payload, timeoutMs = 15000) {
   return fetch(API, {method:"POST", headers:{"Content-Type":"application/json"},
-    credentials:"omit", body:JSON.stringify(payload), signal:AbortSignal.timeout(15000)});
+    credentials:"omit", body:JSON.stringify(payload), signal:AbortSignal.timeout(timeoutMs)});
 }
 
 async function post(payload) {
@@ -888,7 +889,7 @@ async function post(payload) {
   return body;
 }
 
-async function run() {
+async function run(validateOnly = false) {
   if (busy) return;
   if (requestText().length > maxSource || /[^\x00-\x7f]/.test(editor.value)) {
     show({state:"invalid",message:"Use ASCII SPICE up to 256 KiB. Your text has been kept in the editor."});
@@ -912,14 +913,27 @@ async function run() {
     return;
   }
   consent.setCustomValidity("");
+  const validation = el("validation");
+  validation.hidden = true;
   busy = true;
   displayCatalog();
   editor.readOnly = true;
-  for (const id of ["example","reset","run","reviewConsent","pdk","flow","well"]) el(id).disabled = true;
+  for (const id of ["example","reset","run","validate","reviewConsent","pdk","flow","well"]) el(id).disabled = true;
   el("run").textContent = "Checking SPICE…";
-  show({message:"Validating your subcircuit…"});
+  if (!validateOnly) show({message:"Validating your subcircuit…"});
   try {
-    const {job} = await post({spice:requestText(), review:"private-review-v1"});
+    const payload = {spice:requestText(), review:"private-review-v1"};
+    if (validateOnly) {
+      const result = await post({...payload, validate:true});
+      if (result.state !== "validated") throw Error("Validation unavailable.");
+      const label = result.devices === 1 ? "device" : "devices";
+      validation.textContent = "Input valid · " + result.pdk + " · " + result.devices + " " + label
+        + ". Physical checks run during generation.";
+      validation.classList.remove("error");
+      validation.hidden = false;
+      return;
+    }
+    const {job} = await post(payload);
     if (!job) throw Error("The worker could not accept this job.");
     const start = Date.now();
     while (Date.now()-start < 18*60000) {
@@ -939,18 +953,25 @@ async function run() {
   } catch (error) {
     const msg = error instanceof TypeError || error instanceof SyntaxError || error.name === "TimeoutError"
       ? "Cannot reach the demo worker. Please try again later." : error.message;
-    show({state:"invalid",message:msg});
+    if (validateOnly) {
+      validation.textContent = msg;
+      validation.classList.add("error");
+      validation.hidden = false;
+    } else {
+      show({state:"invalid",message:msg});
+    }
   } finally {
     busy = false;
     displayCatalog();
     editor.readOnly = false;
-    for (const id of ["example","reset","run","reviewConsent","pdk","flow","well"]) el(id).disabled = false;
+    for (const id of ["example","reset","run","validate","reviewConsent","pdk","flow","well"]) el(id).disabled = false;
     updateLabels();
     health();
   }
 }
 el("reviewConsent").onchange = event => event.target.setCustomValidity("");
-el("run").onclick = run;
+el("validate").onclick = () => run(true);
+el("run").onclick = () => run();
 editor.onkeydown = e => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run();
 };
