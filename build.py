@@ -231,7 +231,7 @@ def render_experience(cv):
 
 
 def render_mg(lab):
-    """Use ordinary links as a fallback for print, new tabs and script-free browsing."""
+    """Link to the standalone circuit lab from the featured project."""
     return f"""<article id="mg" class="card mg-feature rv" aria-labelledby="mg-title">
   <div class="mg-info">
     <p class="group-label">Interactive project</p>
@@ -240,12 +240,12 @@ def render_mg(lab):
     <p>{esc(lab['demo'])}</p>
     {chips(lab['processes'])}
     <div class="btns">
-      <a class="btn primary" href="./mg/" data-open-lab>Launch MG →</a>
+      <a class="btn primary" href="./mg/">Launch MG →</a>
       <a class="btn" href="{url(lab['source'])}" target="_blank" rel="noopener">MG on GitHub {icon('out')}</a>
     </div>
     <a class="mg-print" href="{SITE_URL}mg/">{SITE_URL}mg/</a>
   </div>
-  <a class="mg-preview" href="./mg/#layout-preview" data-open-lab aria-label="Inspect the five-transistor OTA layout in MG">
+  <a class="mg-preview" href="./mg/#layout-preview" aria-label="Inspect the five-transistor OTA layout in MG">
     <img src="./mg/ota.png" width="727" height="1180" alt="Physical layout of the five-transistor OTA" loading="lazy">
     <span><b>{esc(lab['example'])}</b> Inspect layout →</span>
   </a>
@@ -290,7 +290,7 @@ def render_projects(cv):
             for key, label in (("tinytapeout_url", "Chip slot 490"), ("url", "Source repository"))
             if p.get(key)]
         if p.get("mg_predecessor"):
-            buttons.insert(0, '<a class="btn" href="#mg">Explore MG Circuit Lab ↑</a>')
+            buttons.insert(0, '<a class="btn" href="./mg/">Explore MG Circuit Lab →</a>')
         link = f'<div class="btns">{"".join(buttons)}</div>' if buttons else ""
         cards.append(
             f'<article class="card rv"><h3>{esc(p["name"])}</h3>'
@@ -416,7 +416,7 @@ img{max-width:100%}
 :root[data-theme="light"] .t-moon{display:inline}
 @media (min-width:1020px){.links{order:0;flex:0 1 auto}.nav .wrap{flex-wrap:nowrap;padding-top:8px;padding-bottom:8px}}
 
-/* MG project and on-demand lab */
+/* MG project and link to the standalone lab */
 .mg-nav{display:inline-flex;min-height:36px;align-items:center;padding:0 10px;color:var(--accent);background:var(--accent-soft);
   border:1px solid var(--accent);border-radius:8px;font:600 13px var(--mono);text-decoration:none;white-space:nowrap}
 .mg-nav:hover{color:var(--accent-ink);background:var(--accent)}
@@ -434,28 +434,14 @@ img{max-width:100%}
 .mg-preview span{display:flex;flex-wrap:wrap;gap:3px 12px;justify-content:space-between;width:100%;background:#07121c}
 .mg-preview b{color:#dcecf4;font-weight:500}
 .mg-print{display:none}
-#mg-dialog{background:#091119;border:1px solid #334955;color:#e7eff4;border-radius:14px;padding:0;
-  width:min(1370px,96vw);max-width:none;max-height:none;height:94vh;height:94dvh;overflow:hidden}
-#mg-dialog[open]{display:flex;flex-direction:column}
-#mg-dialog::backdrop{background:rgba(0,8,14,.8)}
-#mg-dialog iframe{border:none;width:100%;flex:1;min-height:0}
-.lab-head{display:flex;gap:16px;align-items:center;padding:9px 16px;border-bottom:1px solid #253743;font:13px var(--mono)}
-.lab-head a{margin-left:auto;color:#5ae0cb;text-decoration:none}
-.lab-head button{cursor:pointer;background:#142632;border-color:#334955;color:#e7eff4}
-body:has(#mg-dialog[open]){overflow:hidden}
 @media (min-width:850px){#mg{grid-template-columns:1.7fr 1fr}}
 @media (max-width:849px){.mg-preview img{height:220px}}
 @media (max-width:640px){
-  #mg-dialog{width:100%;height:100%;border-radius:0;border:0}
-  .lab-head{gap:10px;padding:8px;font-size:12px}
-  .lab-head button{padding:7px 10px}
   .nav .wrap{column-gap:6px}
   .tools{gap:5px}
   .mg-nav{padding:0 7px}
   .brand{font-size:12px}
 }
-@media (max-width:365px){.lab-head b{display:none}}
-
 /* hero */
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:48px 0 40px;scroll-margin-top:90px}
 .hero .wrap{position:relative}
@@ -592,7 +578,7 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
   :root,:root[data-theme]{--bg:#fff;--bg-soft:#fff;--card:#fff;--line:#ccc;--line-strong:#999;--text:#000;--muted:#333;--accent:#000;--accent-soft:transparent;--grid:transparent;--shadow:none}
   #mg{display:block}
   .mg-print{display:block}
-  .mg-preview,#mg-dialog[open],.nav,#bg,.sar,.skip,.btns,.prompt,body::before{display:none!important}
+  .mg-preview,.nav,#bg,.sar,.skip,.btns,.prompt,body::before{display:none!important}
   .rv{opacity:1!important;transform:none!important}
   .research-card{grid-template-columns:1fr}
   body{font-size:11pt}
@@ -648,27 +634,6 @@ BODY_SCRIPT = """
     mbtn.hidden=false;
     mbtn.setAttribute('aria-label',(motionOn()?'Pause':'Play')+' animations');
     mbtn.addEventListener('click',function(){setMotion(!motionOn(),true)});
-  }
-
-  // Keep the lab unloaded until requested. Reopening reuses the editor and
-  // any active run. A modified click still opens the standalone page.
-  const lab=document.getElementById('mg-dialog');
-  if(lab && typeof lab.showModal==='function'){
-    const labFrame=lab.querySelector('iframe');
-    document.querySelectorAll('[data-open-lab]').forEach(function(link){
-      link.setAttribute('aria-haspopup','dialog');
-      link.addEventListener('click',function(event){
-        if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-        event.preventDefault();
-        lab.showModal();
-        if(!labFrame.hasAttribute('src')){
-          labFrame.src=link.href;
-        }else if(labFrame.contentDocument){
-          const panel=labFrame.contentDocument.querySelector(link.hash || 'main');
-          if(panel)panel.scrollIntoView({block:'start'});
-        }
-      });
-    });
   }
 
   /* section nav highlight */
@@ -943,7 +908,7 @@ def build(cv):
     <a class="brand" href="#about"><b>huda</b>@whoami:~$</a>
     <nav class="links" aria-label="Sections">{nav_links}</nav>
     <div class="tools">
-    <a class="mg-nav" href="#mg">MG Lab</a>
+    <a class="mg-nav" href="./mg/">MG Lab</a>
     <button class="themebtn" id="motion-toggle" type="button" aria-label="Pause animations" title="Pause or play animations" hidden>
       <svg class="m-pause" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS['pause']}</svg>
       <svg class="m-play" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS['play']}</svg>
@@ -959,14 +924,6 @@ def build(cv):
 {render_hero(cv)}
 {body_sections}
 </main>
-<dialog id="mg-dialog" aria-labelledby="lab-name">
-  <div class="lab-head">
-    <b id="lab-name">{esc(cv["mg_lab"]["name"])}</b>
-    <a href="./mg/" target="_blank" rel="noopener">Open in new tab {icon("out")}</a>
-    <form method="dialog"><button class="btn" autofocus>Close</button></form>
-  </div>
-  <iframe title="MG SPICE to layout workspace" referrerpolicy="no-referrer"></iframe>
-</dialog>
 <footer>
   <div class="wrap">
     <span>© {esc(p['name'])} · {esc(p['location'])}</span>

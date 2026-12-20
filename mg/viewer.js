@@ -347,8 +347,7 @@ const layoutViewer = (() => {
       if (!list.hidden) toggleLayers(false);
       else if (measuring) measure(false);
       else if (selected) { selected = null; draw(); }
-      else if (dialog.open) expand(false);
-      else return; // Let the embedding dialog handle an unused Escape.
+      else expand(false);
     } else if (key === "f") fit();
     else if (key === "+" || key === "=") zoomBy(1.5);
     else if (key === "-") zoomBy(1 / 1.5);
