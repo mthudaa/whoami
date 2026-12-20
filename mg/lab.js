@@ -47,6 +47,7 @@ const samples = {
 const API = "https://huda.tailab2252.ts.net/mg-demo/api";
 const el = id => document.getElementById(id);
 const editor = el("spice");
+const maxSource = 64 * 1024;
 const pic = el("layout");
 const names = ["Magic DRC", "KLayout DRC", "LVS", "PEX extraction", "Connectivity"];
 let scale = 1;
@@ -97,9 +98,13 @@ function show(data, sample) {
 }
 
 function count() {
-  const n = editor.value.split("\n").length;
+  const lines = editor.value.split("\n");
+  const n = lines.length;
+  const devices = lines.filter(line => /^\s*x/i.test(line)).length;
   el("lines").textContent = Array.from({length:n}, (_,i) => i+1).join("\n");
-  el("count").textContent = n + " lines";
+  el("count").textContent = editor.value.length > maxSource
+    ? "Over 64 KiB"
+    : devices + (devices === 1 ? " device" : " devices") + " · " + n + " lines";
   el("lines").scrollTop = editor.scrollTop;
 }
 function load(key) {
@@ -141,6 +146,11 @@ async function post(payload) {
 
 async function run() {
   if (busy) return;
+  if (editor.value.length > maxSource || /[^\x00-\x7f]/.test(editor.value)) {
+    show({state:"invalid",message:"Use ASCII SPICE up to 64 KiB. Your text has been kept in the editor."});
+    editor.focus();
+    return;
+  }
   if (!editor.value.trim()) {
     show({state:"invalid",message:"Paste a SPICE subcircuit or load an example."});
     editor.focus();

@@ -32,7 +32,7 @@
         </select>
       </div>
       <div class="code"><pre id="lines" aria-hidden="true"></pre>
-        <textarea id="spice" wrap="off" maxlength="8192" aria-label="SPICE subcircuit" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your .subckt here"></textarea>
+        <textarea id="spice" wrap="off" aria-label="SPICE subcircuit" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your .subckt here"></textarea>
       </div>
       <div class="sourcefoot">
         <div class="row"><span>GF180MCU-D &nbsp; · &nbsp; 3.3 V</span><span id="count"></span></div>
@@ -61,14 +61,14 @@
   </section>
   <details>
     <summary>Supported SPICE, limits and privacy</summary>
-    <p>Paste one flat <code>.subckt</code> with 2–12 pins and a matching <code>.ends</code>. Any topology within the supported grammar is welcome. MG validates the circuit before layout. Passing syntax checks does not guarantee a routable design.</p>
+    <p>Paste one flat <code>.subckt</code> with at least two pins and a matching <code>.ends</code>. Any topology within the supported grammar is welcome. MG validates the circuit before layout. Passing syntax checks does not guarantee a routable design.</p>
     <ul>
       <li>Use X instances and simple names starting with a letter. Use VDD and VSS for supply pins. Start comments with <code>*</code>. Use literal dimensions such as <code>W=2u L=500n</code>.</li>
       <li>MOS · <code>nfet_03v3</code> or <code>pfet_03v3</code> with drain, gate, source, bulk and W/L below 10 µm. Optional nf and m from 1 to 4.</li>
       <li>Resistor · <code>ppolyf_u</code> or <code>ppolyf_u_1k</code> with two terminals, bulk, r_width and r_length.</li>
       <li>Capacitor · <code>cap_mim_2f0_m2m3_noshield</code> or <code>cap_mim_2f0_m4m5_noshield</code> with two terminals, c_width and c_length. Passive sizes up to 30 µm.</li>
       <li>PNP · <code>pnp_05p00x05p00</code> with collector, base and emitter.</li>
-      <li>Up to 12 devices, 32 units including fingers, 16 nodes, 16 terminals per node, 8 KiB ASCII and 100 lines. No file references, SPICE commands, hierarchy, expressions or testbenches.</li>
+      <li>No fixed device count. Submit up to 64 KiB of ASCII SPICE. Large circuits may exceed the worker’s time or memory budget. No file references, SPICE commands, hierarchy, expressions or testbenches.</li>
     </ul>
     <p>One job runs at a time with four waiting slots. Up to four submissions per network address per 15 minutes and 36 per hour across the service. Requests use Tailscale Funnel. The queue keeps the network address or IPv6 prefix in memory for up to an hour for rate limiting.</p>
     <p>On the same Tailscale network as the worker, the browser may request local network access. You can always use the saved examples offline once the page has loaded.</p>
