@@ -255,13 +255,20 @@ async function run() {
     editor.focus();
     return;
   }
+  const consent = el("reviewConsent");
+  if (!consent.checked) {
+    consent.setCustomValidity("Please agree to private design review before submitting.");
+    consent.reportValidity();
+    return;
+  }
+  consent.setCustomValidity("");
   busy = true;
   editor.readOnly = true;
-  for (const id of ["example","reset","run"]) el(id).disabled = true;
+  for (const id of ["example","reset","run","reviewConsent"]) el(id).disabled = true;
   el("run").textContent = "Checking SPICE…";
   show({message:"Validating your subcircuit…"});
   try {
-    const {job} = await post({spice:editor.value});
+    const {job} = await post({spice:editor.value, review:"private-review-v1"});
     if (!job) throw Error("The worker could not accept this job.");
     const start = Date.now();
     while (Date.now()-start < 18*60000) {
@@ -285,11 +292,12 @@ async function run() {
   } finally {
     busy = false;
     editor.readOnly = false;
-    for (const id of ["example","reset","run"]) el(id).disabled = false;
+    for (const id of ["example","reset","run","reviewConsent"]) el(id).disabled = false;
     el("run").textContent = "Run layout →";
     health();
   }
 }
+el("reviewConsent").onchange = event => event.target.setCustomValidity("");
 el("run").onclick = run;
 editor.onkeydown = e => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run();

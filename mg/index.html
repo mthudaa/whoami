@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://huda.tailab2252.ts.net; base-uri 'none'; form-action 'none'">
   <title>MG · SPICE to layout | M. Taufiqul Huda</title>
-  <link rel="stylesheet" href="lab.css">
-  <script src="lab.js" defer></script>
+  <link rel="stylesheet" href="lab.css?v=review1">
+  <script src="lab.js?v=review1" defer></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -36,8 +36,11 @@
       </div>
       <div class="sourcefoot">
         <div class="row"><span>GF180MCU-D &nbsp; · &nbsp; 3.3 V</span><span id="count"></span></div>
+        <label class="reviewNotice"><input id="reviewConsent" type="checkbox">
+          <span>I agree to the site operator keeping my circuit and results privately for design review until removed. Submit only non-confidential SPICE.</span>
+        </label>
         <div class="actions"><button id="run">Run layout <span aria-hidden="true">→</span></button><button id="reset">Reset</button></div>
-        <p class="notice">Use only non-confidential designs. Running sends SPICE to a shared worker. Temporary files are cleared after each job. Results expire from the queue after 10 minutes.</p>
+        <p class="notice">Live downloads expire after 10 minutes. Saved examples and Save SPICE do not submit your design.</p>
       </div>
     </section>
     <section class="panel output">
@@ -82,6 +85,7 @@
       <li>PNP · <code>pnp_05p00x05p00</code> with collector, base and emitter.</li>
       <li>No fixed device count. Submit up to 64 KiB of ASCII SPICE. Large circuits may exceed the worker’s time or memory budget. No file references, SPICE commands, hierarchy, expressions or testbenches.</li>
     </ul>
+    <p>Each accepted run is archived privately for review, including failed runs. The operator retains the submitted circuit without comment lines, normalized SPICE, status, metrics and any verified ZIP until manually removed. The review archive does not record IP addresses or download handles. The 10-minute limit applies to online results only.</p>
     <p>One job runs at a time with four waiting slots. Up to four submissions per network address per 15 minutes and 36 per hour across the service. Requests use Tailscale Funnel. The queue keeps the network address or IPv6 prefix in memory for up to an hour for rate limiting.</p>
     <p>On the same Tailscale network as the worker, the browser may request local network access. You can always use the saved examples offline once the page has loaded.</p>
     <p>The preview shows selected layers from the generated GDS. Extracted C is the sum of discrete extracted capacitances. PEX checks extraction only. This demo does not verify electrical performance or tapeout readiness.</p>

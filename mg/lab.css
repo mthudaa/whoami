@@ -86,3 +86,6 @@ footer a{color:var(--accent)}
   #layout{padding-top:45px}
   #checks{gap:8px 14px;font-size:13px}
 }
+
+.reviewNotice{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:13px;cursor:pointer}
+.reviewNotice input{accent-color:var(--accent);margin:3px 0 0;flex-shrink:0}
