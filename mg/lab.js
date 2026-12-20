@@ -24,7 +24,8 @@ const samples = {
     "area": 531.36,
     "wire": 142.96,
     "capacitance": 38.9701,
-    "elapsed": 13.3
+    "elapsed": 13.9,
+    "archive": "mg-ota-gf180mcuD.zip"
   },
   "inv": {
     "spice": ".subckt inv IN OUT VDD VSS\nXM1 OUT IN VSS VSS nfet_03v3 W=2u L=0.5u nf=2\nXM2 OUT IN VDD VDD pfet_03v3 W=4u L=0.5u nf=2\n.ends inv",
@@ -49,7 +50,8 @@ const samples = {
     "area": 424.36,
     "wire": 73.68,
     "capacitance": 14.5532,
-    "elapsed": 12.8
+    "elapsed": 12.9,
+    "archive": "mg-inv-gf180mcuD.zip"
   }
 };
 const API = "https://huda.tailab2252.ts.net/mg-demo/api";
@@ -76,14 +78,16 @@ el("fit").onclick = () => zoom(1);
 
 // The opaque job handle stays in this tab. A new input invalidates the old download.
 let activeJob = null;
+let exampleArchive = null;
 let expiryTimer;
 const zipButton = el("download");
 const downloadNote = el("downloadNote");
 
-function setDownload(job, note) {
+function setDownload(job, note, archive = null) {
   clearTimeout(expiryTimer);
   activeJob = job;
-  zipButton.disabled = !job;
+  exampleArchive = archive;
+  zipButton.disabled = !job && !archive;
   zipButton.textContent = "Download ZIP";
   downloadNote.textContent = note;
   if (job) {
@@ -106,6 +110,16 @@ el("saveSource").onclick = () => {
   saveBlob(new Blob([editor.value], {type:"text/plain;charset=utf-8"}), ".spice");
 };
 zipButton.onclick = async () => {
+  if (exampleArchive) {
+    // Same-origin example files stay available when the compute host is offline.
+    const link = document.createElement("a");
+    link.href = "examples/" + exampleArchive;
+    link.download = exampleArchive;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    return;
+  }
   const job = activeJob;
   if (!job) return;
   zipButton.disabled = true;
@@ -136,12 +150,14 @@ zipButton.onclick = async () => {
 
 function show(data, sample, job) {
   el("saveSource").disabled = !editor.value.trim();
-  if (job && data.state === "done" && data.downloadable) {
+  if (sample && data === samples[sample] && editor.value === data.spice) {
+    setDownload(null, "Download the verified example directly. No live run needed.", data.archive);
+  } else if (job && data.state === "done" && data.downloadable) {
     setDownload(job, "GDS, SPICE, PEX, preview and checks · Available for 10 minutes after completion.");
   } else if (job && data.state === "done") {
     setDownload(null, "This run has no downloadable archive.");
   } else {
-    setDownload(null, "Run a layout that passes verification to download the ZIP.");
+    setDownload(null, "Run the edited circuit to download its verified ZIP, or select a saved example.");
   }
   const ok = data.state === "done";
   const error = ["invalid", "failed"].includes(data.state);
